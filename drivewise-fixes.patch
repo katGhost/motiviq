@@ -1,0 +1,918 @@
+diff --git a/README.md b/README.md
+index 9221beb..7af9d42 100644
+--- a/README.md
++++ b/README.md
+@@ -4,9 +4,8 @@ A prototype that watches (simulated) vehicle sensors, decides deterministically
+ dashboard warnings in plain language, and, only when it is safe to move, helps the driver choose a garage. The driver
+ always approves external actions. **Informational guidance only: not a certified safety system, no vehicle control.**
+ 
+-> **Verification status (read this first):** everything marked *local* below has been run and tested on a development
+-> machine. **Nothing has been run on a QNX target yet.** Do not describe this project as running on QNX until the
+-> *QNX-verified* column in the table below says so, backed by files in `evidence/`.
++> **Verification status (14 Dec 2026):** builds with `qcc` (SDP 8.0, `gcc_ntox86_64`) and `monitord` + `sensord` run on a
++> QNX 8.0 x86_64 VMware target. See the ledger below. Capture files for `evidence/` are still to be added.
+ 
+ ## Layout
+ 
+@@ -68,17 +67,15 @@ Optional environment: `ANTHROPIC_API_KEY` (translate explanations; paid API: lea
+ 
+ ## Verification ledger
+ 
+-| Item | Local (dev machine) | QNX-verified |
++| Item | Local (dev machine) | On the QNX target |
+ |---|---|---|
+-| Rules, debounce, recovery, sensor-fault handling (C and Python, shared vectors) | yes | no |
+-| Simulator scenarios, event stream, no duplicate alerts | yes | n/a |
+-| Education content, critical text never says keep driving | yes | n/a |
+-| Safety gate, authorise flow, fail-closed, audit log | yes | n/a |
+-| Dashboard against simulated data (browser-tested) | yes | n/a |
+-| `sensord` / `monitord` / `loadgen` compile | syntax-checked against stub headers only | no |
+-| Native message passing, timers, priorities, `name_attach` | no | no |
+-| Latency / jitter / deadline figures | no (not available in simulation) | no |
+-| Gateway on target, dashboard in `DW_SOURCE=qnx` mode | no | no |
++| Rules, debounce, recovery, sensor-fault handling (shared vectors) | yes | overheat scenario only |
++| Safety gate, authorise flow, fail-closed, audit log | yes | no |
++| Dashboard | simulated data | `qnx-ssh` mode not yet run |
++| `sensord` / `monitord` / `loadgen` compile | n/a | built without warnings (before the latest priority edit) |
++| Message passing, `name_attach`, timer pulses | no | yes |
++| Thread priorities | no | fix applied, **not yet re-checked** with `pidin` |
++| Latency / jitter / deadline figures | no | not published until re-measured |
+ 
+ ## Bring-up on QNX (when a target exists)
+ 
+diff --git a/docs/DEVPOST.md b/docs/DEVPOST.md
+new file mode 100644
+index 0000000..cdaf4d8
+--- /dev/null
++++ b/docs/DEVPOST.md
+@@ -0,0 +1,44 @@
++# MotivIQ: warning lights a driver can understand
++Category: Automotive & Mobility. Fill or delete every [ ] before submitting.
++
++## Problem
++A dashboard light tells a driver something is wrong, but often not how urgent it is or what to do next.
++
++## What it does
++Simulated vehicle sensors feed a monitoring engine on QNX. Fixed, testable rules assign severity; the app explains the
++warning in plain language and suggests a next step. Critical means stop safely, with no garage routing. The driver
++approves every external action. There is no vehicle control and AI never decides severity (an optional translation
++call is off by default).
++
++## How it uses QNX 8.0
++| What | Where |
++|---|---|
++| Native message passing server found by name (`name_attach`, `MsgReceive`, `MsgReply`) | qnx/src/monitord.c |
++| Client side (`name_open`, `MsgSend`), reconnects if the monitor restarts | qnx/src/sensord.c |
++| 100 Hz timer delivering pulses with an explicit priority | qnx/src/sensord.c |
++| FIFO real-time scheduling; monitor inherits the producer's priority through messages | sensord.c, monitord.c |
++| Priority-inheritance mutex, low-priority (20) writer thread | qnx/src/monitord.c |
++| `ClockCycles()` latency measurement | qnx/src/monitord.c |
++
++## A lesson from the build
++`pidin` showed our real-time threads at priority 10. The tick pulse used `SIGEV_PULSE_PRIO_INHERIT`, which returns the
++receiving thread to its launch priority, and the monitor then inherited that from each message. An explicit pulse
++priority fixed it. [KEEP ONLY IF pidin CONFIRMS 50f; add before/after screenshots.]
++
++## Testing
++41 host tests and 26 C conformance vectors, shared between the C and Python engines.
++
++## Limitations
++Sensor data is simulated. Thresholds are prototype values. It runs in a VM, so timings are not hardware figures.
++Not a certified safety system. [Anything else still unverified.]
++
++## Build and run
++QNX SDP 8.0, target: VMware x86_64 image from `mkqnximage`, toolchain: `qcc -Vgcc_ntox86_64`. See README.
++
++## Built during the submission period
++[Confirm: newly created between 2 Nov and 15 Dec 2026.]
++
++## Video (about 2:40)
++0:00 the unknown light. 0:20 `uname -a`, start, `pidin`. 0:50 overheat to STOP_SAFELY. 1:30 dashboard in qnx mode,
++tyre leak, driver approves. 2:10 kill `monitord`: dashboard refuses to advise; restart it. 2:30 limits and repo link.
++No music or third-party logos without permission.
+diff --git a/docs/PLAN.md b/docs/PLAN.md
+index 799d39d..4132350 100644
+--- a/docs/PLAN.md
++++ b/docs/PLAN.md
+@@ -28,7 +28,7 @@ The portable stack is built and tested. **The only critical path is a running QN
+ | Time | Shot | Line |
+ |---|---|---|
+ | 0:00 | Dashboard, one lamp lights | “Most drivers don’t know what this light means.” |
+-| 0:15 | Terminal: `uname -a`, `pidin` showing priorities 55 / 50 / 10 | “This runs on QNX 8.0. The safety path outranks everything else.” |
++| 0:15 | Terminal: `uname -a`, `pidin` showing priorities 50 / 50 / 20 | “This runs on QNX 8.0. The safety path outranks everything else.” |
+ | 0:35 | Inject overheat → explanation card → **no garage option, roadside help** | “Critical means stop. MotivIQ will not send you to drive on.” |
+ | 1:05 | Reset → slow tyre leak → garages → tap *Take me there now* | “For a safe fault the driver chooses.” |
+ | 1:35 | Stress button; latency stays flat | “Four CPU hogs, same timing.” |
+@@ -53,7 +53,7 @@ Video rules: shows the project on the device it was built for; public on YouTube
+ - [ ] Video < 3:00, public, shows the target
+ - [ ] Description names the exact files/functions that prove the QNX connection
+ - [ ] If entering the codelab bonus: codelab URL in the designated field
+-- [ ] Submitted by Mon 14 Dec; verified logged-out
++- [ ] Submitted by Tue 15 Dec 12:00; verified logged-out
+ 
+ ## Stretch (only after Gate 2), each has its own prize angle
+ - **Best Codelab / Tutorial ($3,500):** `docs/codelab.md`, “Build a mixed-criticality warning monitor on QNX in 45 minutes”, using this repo’s steps and the load-test experiment. Cheap because the material already exists.
+diff --git a/docs/QNX_INTEGRATION.md b/docs/QNX_INTEGRATION.md
+index b96b917..fac011d 100644
+--- a/docs/QNX_INTEGRATION.md
++++ b/docs/QNX_INTEGRATION.md
+@@ -1,6 +1,6 @@
+ # QNX integration guide
+ 
+-Status: **no QNX target has run this code yet.** Every step below is a plan, and every claim that is not yet checked is listed under "To verify".
++Status: built and started on a QNX 8.0 VMware target (see the README ledger). The dashboard link and load tests are still to be verified.
+ 
+ ## 1. Get a target without Ubuntu or the QSTI package
+ 
+diff --git a/docs/openapi.json b/docs/openapi.json
+new file mode 100644
+index 0000000..981b859
+--- /dev/null
++++ b/docs/openapi.json
+@@ -0,0 +1,641 @@
++{
++  "openapi": "3.0.3",
++  "info": {
++    "title": "MotivIQ host API",
++    "version": "0.1.0",
++    "description": "Matches host/server.py. Informational only; no vehicle control. No CORS headers and binds 127.0.0.1: serve any UI from the same origin."
++  },
++  "servers": [
++    {
++      "url": "http://127.0.0.1:5000"
++    }
++  ],
++  "paths": {
++    "/api/state": {
++      "get": {
++        "summary": "Latest snapshot. If error is set, treat the car as unverified.",
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Snapshot"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/events": {
++      "get": {
++        "summary": "Alert changes with id greater than since",
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "events": {
++                      "type": "array",
++                      "items": {
++                        "$ref": "#/components/schemas/Event"
++                      }
++                    }
++                  },
++                  "required": [
++                    "events"
++                  ]
++                }
++              }
++            }
++          }
++        },
++        "parameters": [
++          {
++            "name": "since",
++            "in": "query",
++            "required": false,
++            "schema": {
++              "type": "integer"
++            }
++          }
++        ]
++      }
++    },
++    "/api/health": {
++      "get": {
++        "summary": "Data source mode",
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "mode": {
++                      "type": "string"
++                    }
++                  },
++                  "required": [
++                    "mode"
++                  ]
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/explain": {
++      "get": {
++        "summary": "Driver explanation; returns {error} for an unknown code",
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "headline": {
++                      "type": "string"
++                    },
++                    "meaning": {
++                      "type": "string"
++                    },
++                    "part": {
++                      "type": "string"
++                    },
++                    "lamp": {
++                      "type": "string"
++                    },
++                    "urgency": {
++                      "type": "string"
++                    },
++                    "do": {
++                      "type": "array",
++                      "items": {
++                        "type": "string"
++                      }
++                    },
++                    "causes": {
++                      "type": "array",
++                      "items": {
++                        "type": "string"
++                      }
++                    },
++                    "consequences": {
++                      "type": "string"
++                    },
++                    "error": {
++                      "type": "string"
++                    }
++                  }
++                }
++              }
++            }
++          }
++        },
++        "parameters": [
++          {
++            "name": "code",
++            "in": "query",
++            "required": true,
++            "schema": {
++              "type": "string"
++            }
++          },
++          {
++            "name": "sev",
++            "in": "query",
++            "required": false,
++            "schema": {
++              "type": "integer",
++              "minimum": 0,
++              "maximum": 3,
++              "description": "0 normal, 1 informational, 2 warning, 3 critical"
++            }
++          },
++          {
++            "name": "lang",
++            "in": "query",
++            "required": false,
++            "schema": {
++              "type": "string"
++            }
++          }
++        ]
++      }
++    },
++    "/api/garages": {
++      "get": {
++        "summary": "Options behind the safety gate. gate=stop offers no garage routing.",
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "gate": {
++                      "type": "string",
++                      "enum": [
++                        "stop",
++                        "go",
++                        "schedule",
++                        "clear"
++                      ]
++                    },
++                    "options": {
++                      "type": "array",
++                      "items": {
++                        "$ref": "#/components/schemas/Garage"
++                      }
++                    },
++                    "roadside": {
++                      "type": "object",
++                      "properties": {
++                        "message": {
++                          "type": "string"
++                        },
++                        "tow_garages": {
++                          "type": "array",
++                          "items": {
++                            "$ref": "#/components/schemas/Garage"
++                          }
++                        }
++                      }
++                    }
++                  },
++                  "required": [
++                    "gate",
++                    "options"
++                  ]
++                }
++              }
++            }
++          }
++        },
++        "parameters": [
++          {
++            "name": "lat",
++            "in": "query",
++            "required": false,
++            "schema": {
++              "type": "number"
++            }
++          },
++          {
++            "name": "lon",
++            "in": "query",
++            "required": false,
++            "schema": {
++              "type": "number"
++            }
++          }
++        ]
++      }
++    },
++    "/api/audit": {
++      "get": {
++        "summary": "Authorisation log",
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "audit": {
++                      "type": "array",
++                      "items": {
++                        "type": "object",
++                        "properties": {
++                          "t": {
++                            "type": "integer"
++                          },
++                          "action": {
++                            "type": "string"
++                          },
++                          "garage": {
++                            "type": "string"
++                          },
++                          "allowed": {
++                            "type": "boolean"
++                          },
++                          "gate": {
++                            "type": "string"
++                          }
++                        }
++                      }
++                    }
++                  },
++                  "required": [
++                    "audit"
++                  ]
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/inject": {
++      "post": {
++        "summary": "Start a scenario",
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "type": "object",
++                "properties": {
++                  "scenario": {
++                    "type": "string",
++                    "enum": [
++                      "overheat",
++                      "oil",
++                      "battery",
++                      "misfire",
++                      "tyre",
++                      "fuel",
++                      "multi",
++                      "sensorfault",
++                      "reset"
++                    ]
++                  }
++                },
++                "required": [
++                  "scenario"
++                ]
++              }
++            }
++          }
++        },
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "ok": {
++                      "type": "boolean"
++                    }
++                  },
++                  "required": [
++                    "ok"
++                  ]
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "Rejected",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "ok": {
++                      "type": "boolean"
++                    }
++                  },
++                  "required": [
++                    "ok"
++                  ]
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/load": {
++      "post": {
++        "summary": "Stress load. ok=false in simulation.",
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "type": "object",
++                "properties": {
++                  "on": {
++                    "type": "boolean"
++                  }
++                },
++                "required": [
++                  "on"
++                ]
++              }
++            }
++          }
++        },
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object",
++                  "properties": {
++                    "ok": {
++                      "type": "boolean"
++                    }
++                  },
++                  "required": [
++                    "ok"
++                  ]
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/authorize": {
++      "post": {
++        "summary": "Driver approves an action; the gate is re-checked",
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "type": "object",
++                "properties": {
++                  "kind": {
++                    "type": "string",
++                    "enum": [
++                      "navigate",
++                      "book"
++                    ]
++                  },
++                  "garage_id": {
++                    "type": "string"
++                  },
++                  "lat": {
++                    "type": "number"
++                  },
++                  "lon": {
++                    "type": "number"
++                  }
++                },
++                "required": [
++                  "kind",
++                  "garage_id"
++                ]
++              }
++            }
++          }
++        },
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Authorization"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "Refused",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Authorization"
++                }
++              }
++            }
++          }
++        }
++      }
++    }
++  },
++  "components": {
++    "schemas": {
++      "Snapshot": {
++        "type": "object",
++        "properties": {
++          "mode": {
++            "type": "string",
++            "enum": [
++              "simulated",
++              "qnx"
++            ]
++          },
++          "sensors": {
++            "type": "object",
++            "nullable": true,
++            "additionalProperties": {
++              "type": "number",
++              "nullable": true
++            }
++          },
++          "warnings": {
++            "type": "array",
++            "items": {
++              "type": "object",
++              "properties": {
++                "code": {
++                  "type": "string"
++                },
++                "sev": {
++                  "type": "integer",
++                  "minimum": 0,
++                  "maximum": 3,
++                  "description": "0 normal, 1 informational, 2 warning, 3 critical"
++                }
++              },
++              "required": [
++                "code",
++                "sev"
++              ]
++            }
++          },
++          "overall_sev": {
++            "type": "integer",
++            "minimum": 0,
++            "maximum": 3,
++            "description": "0 normal, 1 informational, 2 warning, 3 critical"
++          },
++          "action": {
++            "type": "string",
++            "enum": [
++              "NONE",
++              "SCHEDULE",
++              "DRIVE_TO_GARAGE",
++              "STOP_SAFELY"
++            ]
++          },
++          "rt": {
++            "type": "object",
++            "nullable": true,
++            "additionalProperties": true
++          },
++          "seq": {
++            "type": "integer"
++          },
++          "uptime_ms": {
++            "type": "number"
++          },
++          "error": {
++            "type": "string",
++            "nullable": true
++          }
++        },
++        "required": [
++          "mode",
++          "warnings",
++          "overall_sev",
++          "action"
++        ]
++      },
++      "Event": {
++        "type": "object",
++        "additionalProperties": true,
++        "properties": {
++          "id": {
++            "type": "integer"
++          },
++          "t_ms": {
++            "type": "number"
++          },
++          "code": {
++            "type": "string"
++          },
++          "sev": {
++            "type": "integer",
++            "minimum": 0,
++            "maximum": 3,
++            "description": "0 normal, 1 informational, 2 warning, 3 critical"
++          },
++          "prev_sev": {
++            "type": "integer",
++            "minimum": 0,
++            "maximum": 3,
++            "description": "0 normal, 1 informational, 2 warning, 3 critical"
++          },
++          "detect_latency_us": {
++            "type": "number",
++            "nullable": true
++          }
++        },
++        "required": [
++          "id",
++          "code",
++          "sev"
++        ]
++      },
++      "Garage": {
++        "type": "object",
++        "additionalProperties": true,
++        "properties": {
++          "id": {
++            "type": "string"
++          },
++          "name": {
++            "type": "string"
++          },
++          "km": {
++            "type": "number"
++          },
++          "eta_min": {
++            "type": "integer"
++          },
++          "open_until": {
++            "type": "string"
++          },
++          "services": {
++            "type": "array",
++            "items": {
++              "type": "string"
++            }
++          },
++          "tow": {
++            "type": "boolean"
++          }
++        }
++      },
++      "Authorization": {
++        "type": "object",
++        "properties": {
++          "ok": {
++            "type": "boolean"
++          },
++          "kind": {
++            "type": "string"
++          },
++          "garage": {
++            "type": "string"
++          },
++          "nav_url": {
++            "type": "string"
++          },
++          "note": {
++            "type": "string"
++          },
++          "reason": {
++            "type": "string"
++          },
++          "gate": {
++            "type": "string"
++          }
++        },
++        "required": [
++          "ok"
++        ]
++      }
++    }
++  }
++}
+\ No newline at end of file
+diff --git a/host/drivewise/providers/qnx_ssh.py b/host/drivewise/providers/qnx_ssh.py
+index a876d52..061c813 100644
+--- a/host/drivewise/providers/qnx_ssh.py
++++ b/host/drivewise/providers/qnx_ssh.py
+@@ -29,6 +29,7 @@ class QnxSshSource(VehicleSource):
+         self.lock = threading.Lock()
+         self._state, self._state_t = None, 0.0
+         self._events, self._seen = [], set()
++        self._last_seq = None
+         self._proc, self._run, self._err = None, False, None
+         if autostart:
+             self.start()
+@@ -44,9 +45,20 @@ class QnxSshSource(VehicleSource):
+             return
+         with self.lock:
+             if "sensors" in j:
+-                self._state, self._state_t, self._err = j, (now if now is not None else time.time()), None
+-            elif "id" in j and "code" in j and j["id"] not in self._seen:
+-                self._seen.add(j["id"]); self._events.append(j)
++                # The loop re-reads the same file even if monitord or sensord has died, so arrival time proves
++                # nothing. Data counts as fresh only when the frame counter is seen to move.
++                seq = j.get("seq")
++                if self._last_seq is not None and seq != self._last_seq:
++                    self._state_t = now if now is not None else time.time()
++                self._state, self._last_seq, self._err = j, seq, None
++            elif "id" in j and "code" in j:
++                # monitord restarts its ids at 1, so key on (id, target time) and number events on the host.
++                key = (j["id"], j.get("t_ms"))
++                if key not in self._seen:
++                    self._seen.add(key)
++                    t = now if now is not None else time.time()
++                    self._events.append({**j, "id": len(self._events) + 1, "t_ms": int(t * 1000),
++                                         "target_t_ms": j.get("t_ms")})
+ 
+     # -- transport ----------------------------------------------------------------------------
+     def _ssh(self, command, timeout=8):
+diff --git a/host/server.py b/host/server.py
+index b004782..c37b716 100644
+--- a/host/server.py
++++ b/host/server.py
+@@ -85,4 +85,4 @@ class H(BaseHTTPRequestHandler):
+ if __name__ == "__main__":
+     print("MotivIQ dashboard: http://127.0.0.1:%d   source=%s%s" % (
+         config.PORT, config.SOURCE, "  (SIMULATED data)" if not config.SOURCE.startswith("qnx") else "  (QNX target)"))
+-    ThreadingHTTPServer(("0.0.0.0", config.PORT), H).serve_forever()
++    ThreadingHTTPServer(("127.0.0.1", config.PORT), H).serve_forever()
+diff --git a/host/static/index.html b/host/static/index.html
+index 19cc6fe..499bc21 100644
+--- a/host/static/index.html
++++ b/host/static/index.html
+@@ -209,7 +209,7 @@ function paint(){
+   if (!rt) { $("#rt").innerHTML = `<div><b>n/a</b><span>Latency, jitter and deadline figures only exist when the QNX target is running. Nothing is invented here.</span></div>`; }
+   else $("#rt").innerHTML = [
+     [rt.hz+" Hz", "sensor frames"],
+-    [rt.latency_us_p99+" µs", "decision latency, 99th percentile"],
++    [rt.latency_us_p99+" µs", "sensor-to-monitor latency, 99th percentile"],
+     [rt.jitter_us_p99+" µs", "timing jitter, 99th percentile"],
+     [rt.latency_us_max+" µs", "worst case so far"],
+     ["<b class='"+(rt.deadline_misses?"bad":"")+"'>"+rt.deadline_misses+"</b>", "missed "+rt.deadline_us+" µs deadlines, of "+rt.frames.toLocaleString()+" frames", 1],
+diff --git a/host/tests/test_qnx_ssh.py b/host/tests/test_qnx_ssh.py
+index 6b32ffd..fd5aa03 100644
+--- a/host/tests/test_qnx_ssh.py
++++ b/host/tests/test_qnx_ssh.py
+@@ -14,6 +14,7 @@ def src():
+ class SshSourceTests(unittest.TestCase):
+     def test_parses_state_and_events_and_dedups_repeated_tails(self):
+         s = src()
++        s.ingest(json.dumps({**STATE, "seq": 4}))
+         for line in [json.dumps(STATE), json.dumps(EVENT), "garbage", "", json.dumps(STATE), json.dumps(EVENT)]:
+             s.ingest(line)
+         snap = s.snapshot()
+@@ -25,9 +26,22 @@ class SshSourceTests(unittest.TestCase):
+     def test_no_data_or_stale_data_fails_closed(self):
+         s = src()
+         self.assertIsNotNone(s.snapshot().error)
++        s.ingest(json.dumps({**STATE, "seq": 4}), now=time.time() - 61)
+         s.ingest(json.dumps(STATE), now=time.time() - 60)
+         self.assertIsNotNone(s.snapshot().error)               # old data is not trusted
+ 
++    def test_frozen_state_file_is_never_fresh(self):
++        s = src()
++        s.ingest(json.dumps(STATE), now=time.time() - 60)
++        s.ingest(json.dumps(STATE))                             # monitor or sensor process is dead
++        self.assertIsNotNone(s.snapshot().error)
++
++    def test_events_survive_a_monitor_restart(self):
++        s = src()
++        s.ingest(json.dumps({**EVENT, "t_ms": 100}))
++        s.ingest(json.dumps({**EVENT, "t_ms": 9000}))           # same id 1 after restart
++        self.assertEqual([e["id"] for e in s.events(0)], [1, 2])
++
+     def test_inject_rejects_anything_but_a_plain_scenario_name(self):
+         s = src()
+         for bad in ("", "x; rm -rf /", "../etc", "Over heat"):
+diff --git a/qnx/include/dw_proto.h b/qnx/include/dw_proto.h
+index bfdf0ba..0c1f601 100644
+--- a/qnx/include/dw_proto.h
++++ b/qnx/include/dw_proto.h
+@@ -16,7 +16,7 @@
+ 
+ /* Scheduling priorities (QNX: 1..255, higher wins). Safety path > UI path. */
+ #define DW_PRIO_SENSORD   50
+-#define DW_PRIO_MONITORD  55                /* monitor outranks the producer so a frame is judged on arrival */
++#define DW_PRIO_MONITORD  55                /* startup priority; while serving frames it inherits sensord's (QNX message priority inheritance) */
+ #define DW_PRIO_GATEWAY   10                /* non-critical, set by run_demo.sh */
+ 
+ typedef struct {
+diff --git a/qnx/scripts/run_demo.sh b/qnx/scripts/run_demo.sh
+index 2fcf37c..2463439 100644
+--- a/qnx/scripts/run_demo.sh
++++ b/qnx/scripts/run_demo.sh
+@@ -4,14 +4,14 @@
+ #   ./run_demo.sh stop     stop everything
+ D=$(cd "$(dirname "$0")" && pwd)
+ 
+-stop() {
++dwstop() {
+     for p in monitord sensord loadgen; do slay -Q "$p" 2>/dev/null; done
+     [ -f /tmp/dw_gateway.pid ] && kill "$(cat /tmp/dw_gateway.pid)" 2>/dev/null
+     rm -f /tmp/dw_state.json* /tmp/dw_events.ndjson /tmp/dw_gateway.pid
+ }
+ 
+-if [ "$1" = "stop" ]; then stop; exit 0; fi
+-stop
++if [ "$1" = "stop" ]; then dwstop; exit 0; fi
++dwstop
+ 
+ # monitord first: sensord looks it up by name (name_open) and retries until it exists.
+ "$D/monitord" 2>/tmp/monitord.log &
+diff --git a/qnx/src/sensord.c b/qnx/src/sensord.c
+index 597bb5f..f66cdd0 100644
+--- a/qnx/src/sensord.c
++++ b/qnx/src/sensord.c
+@@ -96,7 +96,9 @@ int main(void) {
+     int chid = ChannelCreate(0);
+     int self = ConnectAttach(0, 0, chid, _NTO_SIDE_CHANNEL, 0);
+     struct sigevent ev;
+-    SIGEV_PULSE_INIT(&ev, self, SIGEV_PULSE_PRIO_INHERIT, PULSE_TICK, 0);
++    /* Explicit pulse priority: a pulse sets the receiver's priority, and SIGEV_PULSE_PRIO_INHERIT would
++     * drop this thread back to the priority the process was launched at (10 from a shell). */
++    SIGEV_PULSE_INIT(&ev, self, DW_PRIO_SENSORD, PULSE_TICK, 0);
+     timer_t tid;
+     if (timer_create(CLOCK_MONOTONIC, &ev, &tid) == -1) { perror("timer_create"); return 1; }
+     long period_ns = 1000000000L / DW_TICK_HZ;
