@@ -1,0 +1,29 @@
+{
+  "_note": "PROTOTYPE thresholds for a demo. Not manufacturer specifications and not a certified safety system. Single source of truth: tools/gen_c.py turns this into the C header, host/drivewise/engine.py reads it directly.",
+  "fields": ["coolant_c", "oil_kpa", "battery_v", "rpm", "misfire_pct", "tyre_kpa", "speed_kmh", "fuel_pct"],
+  "nominal": {"coolant_c": 90.0, "oil_kpa": 300.0, "battery_v": 13.9, "rpm": 2200.0, "misfire_pct": 0.2, "tyre_kpa": 230.0, "speed_kmh": 80.0, "fuel_pct": 62.0},
+  "valid_range": {"coolant_c": [-40, 200], "oil_kpa": [0, 1000], "battery_v": [0, 30], "rpm": [0, 10000], "misfire_pct": [0, 100], "tyre_kpa": [0, 600], "speed_kmh": [0, 400], "fuel_pct": [0, 100]},
+  "noise": {"coolant_c": 0.3, "oil_kpa": 3.0, "battery_v": 0.03, "rpm": 120.0, "misfire_pct": 0.0, "tyre_kpa": 1.0, "speed_kmh": 1.0, "fuel_pct": 0.0},
+  "recovery_rate": {"coolant_c": 2.0, "oil_kpa": 60.0, "battery_v": 0.5, "rpm": 1e9, "misfire_pct": 4.0, "tyre_kpa": 20.0, "speed_kmh": 1e9, "fuel_pct": 5.0},
+  "rules": {
+    "COOLANT_OVERHEAT":  {"field": "coolant_c",   "dir": "high", "info": 100.0, "warn": 105.0, "crit": 112.0},
+    "OIL_PRESSURE_LOW":  {"field": "oil_kpa",     "dir": "low",  "info": 180.0, "warn": 130.0, "crit": 100.0, "when": {"field": "rpm", "gt": 500.0}},
+    "BATTERY_LOW":       {"field": "battery_v",   "dir": "low",  "info": 13.0,  "warn": 12.2,  "crit": 11.6},
+    "ENGINE_MISFIRE":    {"field": "misfire_pct", "dir": "high", "info": 1.5,   "warn": 3.0,   "crit": 8.0},
+    "TYRE_PRESSURE_LOW": {"field": "tyre_kpa",    "dir": "low",  "info": 210.0, "warn": 180.0, "crit": 150.0},
+    "FUEL_LOW":          {"field": "fuel_pct",    "dir": "low",  "info": 20.0,  "warn": 10.0,  "crit": null}
+  },
+  "extra_codes": ["SENSOR_FAULT"],
+  "debounce_frames": 5,
+  "clear_frames": 100,
+  "scenarios": {
+    "overheat":    [["coolant_c", 126.0, 3.5]],
+    "oil":         [["oil_kpa", 60.0, 40.0]],
+    "battery":     [["battery_v", 11.0, 0.5]],
+    "misfire":     [["misfire_pct", 12.0, 2.5]],
+    "tyre":        [["tyre_kpa", 165.0, 12.0]],
+    "fuel":        [["fuel_pct", 5.0, 8.0]],
+    "multi":       [["coolant_c", 108.0, 3.0], ["battery_v", 12.0, 0.5], ["tyre_kpa", 170.0, 12.0]],
+    "sensorfault": [["oil_kpa", null, 0.0]]
+  }
+}

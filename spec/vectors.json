@@ -1,0 +1,33 @@
+{
+  "_note": "Conformance vectors. BOTH the Python engine (host/tests) and the C engine (core/tests) must pass every one. A field omitted from a sample takes its nominal value; null means the sensor reading is missing.",
+  "classify": [
+    {"name": "nominal is all clear", "sample": {}, "expect": {}},
+    {"name": "coolant just below info", "sample": {"coolant_c": 99.9}, "expect": {}},
+    {"name": "coolant info boundary", "sample": {"coolant_c": 100.0}, "expect": {"COOLANT_OVERHEAT": 1}},
+    {"name": "coolant warn", "sample": {"coolant_c": 106.0}, "expect": {"COOLANT_OVERHEAT": 2}},
+    {"name": "coolant critical boundary", "sample": {"coolant_c": 112.0}, "expect": {"COOLANT_OVERHEAT": 3}},
+    {"name": "oil critical", "sample": {"oil_kpa": 80.0}, "expect": {"OIL_PRESSURE_LOW": 3}},
+    {"name": "oil warn", "sample": {"oil_kpa": 120.0}, "expect": {"OIL_PRESSURE_LOW": 2}},
+    {"name": "oil ignored when engine is off", "sample": {"oil_kpa": 0.0, "rpm": 0.0}, "expect": {}},
+    {"name": "battery info", "sample": {"battery_v": 12.8}, "expect": {"BATTERY_LOW": 1}},
+    {"name": "battery critical", "sample": {"battery_v": 11.0}, "expect": {"BATTERY_LOW": 3}},
+    {"name": "misfire critical (flashing lamp)", "sample": {"misfire_pct": 9.0}, "expect": {"ENGINE_MISFIRE": 3}},
+    {"name": "tyre warn", "sample": {"tyre_kpa": 170.0}, "expect": {"TYRE_PRESSURE_LOW": 2}},
+    {"name": "fuel info", "sample": {"fuel_pct": 18.0}, "expect": {"FUEL_LOW": 1}},
+    {"name": "fuel warn is the ceiling", "sample": {"fuel_pct": 1.0}, "expect": {"FUEL_LOW": 2}},
+    {"name": "multiple simultaneous conditions", "sample": {"coolant_c": 108.0, "oil_kpa": 120.0, "tyre_kpa": 170.0}, "expect": {"COOLANT_OVERHEAT": 2, "OIL_PRESSURE_LOW": 2, "TYRE_PRESSURE_LOW": 2}},
+    {"name": "missing oil reading is a sensor fault, not healthy", "sample": {"oil_kpa": null}, "expect": {"SENSOR_FAULT": 1}},
+    {"name": "missing coolant reading never hides a different critical", "sample": {"coolant_c": null, "oil_kpa": 80.0}, "expect": {"SENSOR_FAULT": 1, "OIL_PRESSURE_LOW": 3}},
+    {"name": "physically impossible battery is a sensor fault", "sample": {"battery_v": 55.0}, "expect": {"SENSOR_FAULT": 1}},
+    {"name": "oil rule still applies when rpm is missing (fail cautious)", "sample": {"rpm": null, "oil_kpa": 10.0}, "expect": {"SENSOR_FAULT": 1, "OIL_PRESSURE_LOW": 3}}
+  ],
+  "sequences": [
+    {"name": "4 bad frames do not latch (debounce)", "steps": [{"sample": {"coolant_c": 118.0}, "repeat": 4}], "expect_latched": {}, "expect_changes": 0},
+    {"name": "5 bad frames latch critical", "steps": [{"sample": {"coolant_c": 118.0}, "repeat": 5}], "expect_latched": {"COOLANT_OVERHEAT": 3}, "expect_changes": 1},
+    {"name": "steady fault produces exactly one alert", "steps": [{"sample": {"coolant_c": 118.0}, "repeat": 60}], "expect_latched": {"COOLANT_OVERHEAT": 3}, "expect_changes": 1},
+    {"name": "99 healthy frames do not clear", "steps": [{"sample": {"coolant_c": 118.0}, "repeat": 5}, {"sample": {}, "repeat": 99}], "expect_latched": {"COOLANT_OVERHEAT": 3}, "expect_changes": 1},
+    {"name": "100 healthy frames clear (recovery)", "steps": [{"sample": {"coolant_c": 118.0}, "repeat": 5}, {"sample": {}, "repeat": 100}], "expect_latched": {}, "expect_changes": 2},
+    {"name": "escalation warn then critical", "steps": [{"sample": {"coolant_c": 106.0}, "repeat": 5}, {"sample": {"coolant_c": 118.0}, "repeat": 5}], "expect_latched": {"COOLANT_OVERHEAT": 3}, "expect_changes": 2},
+    {"name": "a one-frame glitch is ignored", "steps": [{"sample": {}, "repeat": 10}, {"sample": {"oil_kpa": 50.0}, "repeat": 1}, {"sample": {}, "repeat": 10}], "expect_latched": {}, "expect_changes": 0}
+  ]
+}
