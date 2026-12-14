@@ -1,0 +1,11 @@
+{
+  "_note": "Synthetic demo fixtures, not real businesses. Replace with live OpenStreetMap results via DW_LIVE_GARAGES=1 (see host/server.py).",
+  "default_location": {"lat": -25.7479, "lon": 28.2293, "label": "Pretoria CBD"},
+  "garages": [
+    {"name": "Demo Garage, Hatfield", "lat": -25.7487, "lon": 28.2380, "services": ["diagnostics", "tyres", "brakes"], "open_until": "17:30", "tow": false},
+    {"name": "Demo Auto Centre, Brooklyn", "lat": -25.7676, "lon": 28.2392, "services": ["diagnostics", "electrical", "cooling"], "open_until": "18:00", "tow": true},
+    {"name": "Demo Tyre & Battery, Waterkloof", "lat": -25.7922, "lon": 28.2352, "services": ["tyres", "battery", "alignment"], "open_until": "17:00", "tow": false},
+    {"name": "Demo Engine Works, Menlyn", "lat": -25.7826, "lon": 28.2763, "services": ["diagnostics", "engine", "oil", "cooling"], "open_until": "17:00", "tow": true},
+    {"name": "Demo Service Hub, Centurion", "lat": -25.8603, "lon": 28.1894, "services": ["diagnostics", "engine", "electrical", "tyres"], "open_until": "19:00", "tow": true}
+  ]
+}

@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111b">
+    <title>MotivIQ — Smarter Drivers. Safer Journeys.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #07111b;
+            --bg2: #0a1723;
+            --panel: #0d1d2b;
+            --panel2: #102437;
+            --panel3: #142c40;
+            --line: #1d3a50;
+            --line2: #28516b;
+            --text: #eaf4fb;
+            --muted: #91a9bb;
+            --cyan: #16d7df;
+            --teal: #19c9a5;
+            --blue: #36a9ff;
+            --green: #28d89b;
+            --amber: #f4b544;
+            --orange: #f28b38;
+            --red: #ff5363;
+            --radius: 18px;
+            --shadow: 0 18px 45px rgba(0, 0, 0, .22);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 83% 6%, rgba(24, 111, 151, .18), transparent 33%), linear-gradient(145deg, #050d15, #091725 55%, #07111b);
+            color: var(--text);
+            font: 14px/1.5 "DM Sans", system-ui, sans-serif;
+            min-height: 100vh
+        }
+
+        button,
+        select {
+            font: inherit;
+            color: inherit
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 3px
+        }
+
+        .app {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 224px minmax(0, 1fr)
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            padding: 25px 16px 18px;
+            border-right: 1px solid rgba(47, 107, 137, .4);
+            background: linear-gradient(180deg, rgba(6, 18, 29, .98), rgba(7, 21, 33, .95));
+            display: flex;
+            flex-direction: column;
+            z-index: 5
+        }
+
+        .brand {
+            padding: 7px 10px 34px
+        }
+
+        .brand-mark {
+            height: 38px;
+            width: 145px;
+            margin-bottom: 8px;
+            color: var(--cyan)
+        }
+
+        .brand-name {
+            font: 800 25px/1 "Manrope", sans-serif;
+            letter-spacing: -1px
+        }
+
+        .brand-tag {
+            font-size: 10px;
+            color: #b4c8d7;
+            letter-spacing: .2px;
+            margin-top: 5px
+        }
+
+        .nav {
+            display: grid;
+            gap: 8px
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            border-radius: 12px;
+            color: #b4c8d8;
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: .18s
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            color: #eaffff;
+            background: linear-gradient(90deg, rgba(13, 205, 209, .2), rgba(18, 77, 98, .12));
+            border-color: rgba(22, 215, 223, .24);
+            box-shadow: inset 3px 0 var(--cyan)
+        }
+
+        .nav svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            flex: none
+        }
+
+        .side-bottom {
+            margin-top: auto;
+            display: grid;
+            gap: 14px
+        }
+
+        .system {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #0b1b29;
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .system strong {
+            display: block;
+            color: var(--text);
+            font-size: 12px
+        }
+
+        .system .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            margin-right: 7px;
+            box-shadow: 0 0 12px rgba(40, 216, 155, .6)
+        }
+
+        .side-foot {
+            color: #597487;
+            font-size: 10px;
+            padding: 0 5px
+        }
+
+        main {
+            min-width: 0;
+            padding: 24px clamp(18px, 2.5vw, 38px) 34px;
+            max-width: 1760px;
+            width: 100%;
+            margin: 0 auto
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 22px
+        }
+
+        .greeting {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--line2);
+            background: linear-gradient(145deg, #102c40, #0b1b29);
+            display: grid;
+            place-items: center;
+            color: #9bdcf1;
+            font-size: 20px
+        }
+
+        .eyebrow {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase
+        }
+
+        .greeting h1 {
+            font: 700 21px/1.25 "Manrope", sans-serif;
+            margin: 2px 0
+        }
+
+        .greeting p {
+            margin: 0;
+            color: #a9c0d0;
+            font-size: 12px
+        }
+
+        .greeting p strong {
+            color: var(--green);
+            font-weight: 600
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .datetime {
+            border: 1px solid var(--line);
+            background: rgba(9, 26, 40, .8);
+            padding: 10px 14px;
+            border-radius: 12px;
+            color: #bfd0dd;
+            font-size: 12px
+        }
+
+        .connectivity {
+            display: flex;
+            gap: 9px;
+            color: var(--cyan);
+            font-size: 15px
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .control {
+            background: #102538;
+            border: 1px solid var(--line);
+            padding: 8px 11px;
+            border-radius: 10px;
+            font-size: 12px
+        }
+
+        .wrap {
+            display: grid;
+            gap: 16px
+        }
+
+        .health {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 17px 21px;
+            border-radius: 17px;
+            border: 1px solid rgba(25, 201, 165, .62);
+            background: radial-gradient(ellipse at 78% 50%, rgba(12, 176, 149, .17), transparent 36%), linear-gradient(100deg, rgba(13, 102, 83, .35), rgba(8, 30, 39, .94) 55%);
+            box-shadow: 0 0 25px rgba(25, 201, 165, .08), inset 0 1px rgba(255, 255, 255, .04)
+        }
+
+        .health-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, #37e8b0, #13ad8b);
+            color: #05231e;
+            font-size: 24px;
+            font-weight: 800;
+            flex: none
+        }
+
+        .health h2 {
+            font: 700 18px "Manrope", sans-serif;
+            margin: 0
+        }
+
+        .health p {
+            color: #a9c7d2;
+            margin: 2px 0 0;
+            font-size: 12px
+        }
+
+        .health-wave {
+            margin-left: auto;
+            width: 23%;
+            min-width: 100px;
+            height: 42px;
+            opacity: .85
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(260px, .8fr);
+            gap: 16px;
+            align-items: stretch
+        }
+
+        .left-stack,
+        .right-stack {
+            display: grid;
+            gap: 16px;
+            align-content: start;
+            min-width: 0
+        }
+
+        .panel {
+            background: linear-gradient(145deg, rgba(14, 31, 46, .96), rgba(9, 24, 37, .97));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+            min-width: 0
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 13px
+        }
+
+        .panel-head h2 {
+            font: 700 14px "Manrope", sans-serif;
+            margin: 0
+        }
+
+        .panel-head .sub {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .gauges {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px
+        }
+
+        .gauge {
+            background: linear-gradient(160deg, #11283a, #0b1b29);
+            border: 1px solid rgba(43, 81, 107, .55);
+            border-radius: 15px;
+            padding: 10px 8px 12px;
+            text-align: center;
+            min-width: 0
+        }
+
+        .gauge svg {
+            width: 100%;
+            max-width: 130px;
+            height: auto;
+            display: block;
+            margin: 0 auto
+        }
+
+        .gauge .val {
+            font: 700 clamp(17px, 1.7vw, 23px) "Manrope", sans-serif;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap
+        }
+
+        .gauge .unit {
+            font: 500 10px "DM Sans", sans-serif;
+            color: var(--muted);
+            margin-left: 3px
+        }
+
+        .gauge .name {
+            color: #b4c8d8;
+            font-size: 11px;
+            margin-top: 4px
+        }
+
+        .lamps {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+
+        .lamp {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            padding: 6px 9px;
+            border-radius: 9px;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            background: #0a1926;
+            font-size: 10px
+        }
+
+        .lamp svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round
+        }
+
+        .lamp.on {
+            color: #07111b;
+            font-weight: 700
+        }
+
+        .lamp.s1 {
+            background: var(--amber)
+        }
+
+        .lamp.s2 {
+            background: var(--orange)
+        }
+
+        .lamp.s3 {
+            background: var(--red);
+            color: white
+        }
+
+        .lamp.on.focus {
+            box-shadow: 0 0 0 2px #fff
+        }
+
+        .vehicle-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 250px;
+            background: radial-gradient(ellipse at 50% 50%, rgba(10, 190, 204, .15), transparent 45%), linear-gradient(145deg, #0b1b29, #081522);
+            display: grid;
+            place-items: center
+        }
+
+        .vehicle-card:before,
+        .vehicle-card:after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(22, 215, 223, .23);
+            border-radius: 50%;
+            box-shadow: 0 0 0 16px rgba(22, 215, 223, .035), 0 0 0 34px rgba(22, 215, 223, .025)
+        }
+
+        .vehicle-card:after {
+            width: 165px;
+            height: 165px
+        }
+
+        .vehicle-art {
+            position: relative;
+            z-index: 1;
+            width: 112px;
+            height: 218px;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .55))
+        }
+
+        .vehicle-meta {
+            position: absolute;
+            left: 15px;
+            right: 15px;
+            bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 10px;
+            z-index: 2
+        }
+
+        .map-assist {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            padding: 0;
+            overflow: hidden
+        }
+
+        .map-pane {
+            min-height: 190px;
+            position: relative;
+            background: #0b1e2d;
+            overflow: hidden;
+            border-right: 1px solid var(--line)
+        }
+
+        .map-pane svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%
+        }
+
+        .map-overlay {
+            position: absolute;
+            left: 12px;
+            bottom: 12px;
+            background: rgba(5, 17, 27, .85);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 7px 9px;
+            font-size: 10px
+        }
+
+        .garage-pane {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 7px
+        }
+
+        .garage-pane h3 {
+            font: 700 14px "Manrope", sans-serif;
+            margin: 0
+        }
+
+        .garage-pane p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .link-btn {
+            color: var(--cyan);
+            background: none;
+            border: 0;
+            padding: 0;
+            font-size: 11px;
+            text-align: left
+        }
+
+        .assistant {
+            display: grid;
+            gap: 12px;
+            align-content: start;
+            min-height: 260px
+        }
+
+        .assistant .head {
+            display: flex;
+            gap: 12px;
+            align-items: stretch
+        }
+
+        .assistant .sevbar {
+            width: 4px;
+            border-radius: 6px;
+            background: var(--green);
+            flex: none
+        }
+
+        .assistant.s1 .sevbar {
+            background: var(--amber)
+        }
+
+        .assistant.s2 .sevbar {
+            background: var(--orange)
+        }
+
+        .assistant.s3 .sevbar {
+            background: var(--red)
+        }
+
+        .assistant h3 {
+            font: 700 17px/1.25 "Manrope", sans-serif;
+            margin: 0 0 4px
+        }
+
+        .assistant .meaning {
+            color: #a9bdcb;
+            font-size: 12px;
+            margin: 0
+        }
+
+        .assistant ul {
+            margin: 7px 0 0;
+            padding-left: 18px;
+            display: grid;
+            gap: 5px;
+            font-size: 12px
+        }
+
+        .assistant .why {
+            border-left: 2px solid var(--line2);
+            padding-left: 10px;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .assistant .vis {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 12px;
+            align-items: center
+        }
+
+        .car {
+            width: 100%;
+            max-width: 100px;
+            margin: auto;
+            display: block
+        }
+
+        .car .body {
+            fill: none;
+            stroke: var(--line2);
+            stroke-width: 2
+        }
+
+        .car .part {
+            fill: var(--panel3);
+            stroke: #9bb1c0;
+            stroke-width: 1.2;
+            transition: fill .25s
+        }
+
+        .car .part.hot {
+            fill: var(--amber);
+            stroke: #fff
+        }
+
+        .car.s3 .part.hot {
+            fill: var(--red)
+        }
+
+        .assistant details summary {
+            cursor: pointer;
+            color: #9fc2d5;
+            font-size: 11px
+        }
+
+        .decide .opts {
+            display: grid;
+            gap: 10px;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr))
+        }
+
+        .opt {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            display: grid;
+            gap: 8px
+        }
+
+        .opt strong {
+            font: 700 13px "Manrope", sans-serif
+        }
+
+        .opt .meta {
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .stop {
+            border: 1px solid var(--red);
+            background: rgba(255, 83, 99, .08);
+            border-radius: 12px;
+            padding: 13px;
+            display: grid;
+            gap: 8px
+        }
+
+        .stop h3 {
+            color: #ff7b86;
+            font: 700 14px "Manrope", sans-serif
+        }
+
+        .btn {
+            border: 1px solid var(--line2);
+            background: #102a40;
+            padding: 8px 11px;
+            border-radius: 9px;
+            font-size: 11px
+        }
+
+        .btn:hover {
+            border-color: var(--cyan);
+            background: #12364d
+        }
+
+        .btn.primary {
+            background: linear-gradient(110deg, #13c8d3, #20a9d7);
+            border-color: transparent;
+            color: #04131d;
+            font-weight: 700
+        }
+
+        .btn.danger {
+            background: var(--red);
+            border-color: var(--red);
+            color: white;
+            font-weight: 700
+        }
+
+        .btn[aria-pressed=true] {
+            border-color: var(--cyan);
+            box-shadow: inset 0 0 0 1px var(--cyan)
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px
+        }
+
+        .quick {
+            display: grid;
+            place-items: center;
+            gap: 7px;
+            min-height: 86px;
+            background: linear-gradient(150deg, #112d43, #0d2032);
+            border: 1px solid var(--line2);
+            border-radius: 13px;
+            padding: 10px 6px;
+            text-align: center;
+            font-size: 11px
+        }
+
+        .quick span {
+            font-size: 21px;
+            color: #a8dff0
+        }
+
+        .safety {
+            min-height: 125px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(ellipse at 50% 0%, rgba(17, 198, 196, .16), transparent 60%), linear-gradient(145deg, #0d2634, #091824)
+        }
+
+        .safety .shield {
+            font-size: 30px;
+            color: var(--cyan)
+        }
+
+        .safety strong {
+            font: 700 15px "Manrope", sans-serif
+        }
+
+        .safety p {
+            color: var(--muted);
+            font-size: 11px;
+            margin: 3px 0 0
+        }
+
+        .edu-card {
+            display: grid;
+            grid-template-columns: 74px 1fr;
+            gap: 12px;
+            align-items: center
+        }
+
+        .edu-icon {
+            width: 74px;
+            height: 66px;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #153b50, #0b1b29);
+            border: 1px solid var(--line2);
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            color: #b4e7f3
+        }
+
+        .rt {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 9px
+        }
+
+        .rt div {
+            background: var(--panel2);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 9px 11px
+        }
+
+        .rt b {
+            display: block;
+            font: 700 17px "Manrope", sans-serif;
+            font-variant-numeric: tabular-nums
+        }
+
+        .rt span {
+            color: var(--muted);
+            font-size: 10px
+        }
+
+        .rt .miss b.bad {
+            color: var(--red)
+        }
+
+        .note {
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .log {
+            max-height: 150px;
+            overflow: auto;
+            display: grid;
+            gap: 5px;
+            font-size: 11px
+        }
+
+        .log div {
+            display: flex;
+            gap: 10px
+        }
+
+        .log time {
+            color: var(--muted);
+            flex: none
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            background: #eaf4fb;
+            color: #07111b;
+            padding: 10px 16px;
+            border-radius: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+            z-index: 20
+        }
+
+        .toast.show {
+            opacity: 1
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #0c2030;
+            font-size: 10px;
+            color: #b8cfdd
+        }
+
+        .badge i {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--muted)
+        }
+
+        .badge.qnx i {
+            background: var(--blue)
+        }
+
+        .badge.mock {
+            border-color: rgba(244, 181, 68, .5);
+            color: #f7d28c
+        }
+
+        .badge.mock i {
+            background: var(--amber)
+        }
+
+        .badge.off i {
+            background: var(--red)
+        }
+
+        @keyframes pulse {
+            50% {
+                box-shadow: 0 0 0 5px transparent
+            }
+        }
+
+        .lamp.on.s3 {
+            animation: pulse 1.1s infinite;
+            box-shadow: 0 0 0 0 var(--red)
+        }
+
+        @media(max-width:1120px) {
+            .app {
+                grid-template-columns: 190px minmax(0, 1fr)
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr
+            }
+
+            .right-stack {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .vehicle-card {
+                min-height: 230px
+            }
+        }
+
+        @media(max-width:760px) {
+            .app {
+                display: block
+            }
+
+            .sidebar {
+                position: relative;
+                height: auto;
+                padding: 12px 14px;
+                border-right: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            .brand {
+                padding: 0 4px 12px;
+                display: flex;
+                align-items: center;
+                gap: 12px
+            }
+
+            .brand-mark {
+                width: 80px;
+                height: 28px;
+                margin: 0
+            }
+
+            .brand-name {
+                font-size: 20px
+            }
+
+            .brand-tag {
+                display: none
+            }
+
+            .nav {
+                display: flex;
+                overflow: auto;
+                gap: 5px
+            }
+
+            .nav a {
+                white-space: nowrap;
+                padding: 8px 10px;
+                font-size: 11px
+            }
+
+            .nav svg {
+                width: 16px;
+                height: 16px
+            }
+
+            .side-bottom {
+                display: none
+            }
+
+            main {
+                padding: 17px 13px 28px
+            }
+
+            .topbar {
+                align-items: flex-start
+            }
+
+            .top-actions {
+                flex-wrap: wrap;
+                justify-content: flex-end
+            }
+
+            .datetime {
+                display: none
+            }
+
+            .right-stack {
+                grid-template-columns: 1fr
+            }
+
+            .gauges {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .health-wave {
+                display: none
+            }
+        }
+
+        @media(max-width:460px) {
+            .greeting h1 {
+                font-size: 17px
+            }
+
+            .greeting p {
+                font-size: 10px
+            }
+
+            .avatar {
+                width: 37px;
+                height: 37px
+            }
+
+            .toolbar {
+                flex-wrap: wrap
+            }
+
+            .map-assist {
+                grid-template-columns: 1fr
+            }
+
+            .map-pane {
+                min-height: 150px;
+                border-right: 0;
+                border-bottom: 1px solid var(--line)
+            }
+
+            .quick-grid {
+                grid-template-columns: repeat(3, 1fr)
+            }
+
+            .panel {
+                padding: 13px
+            }
+
+            .assistant .vis {
+                grid-template-columns: 76px 1fr
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                scroll-behavior: auto !important;
+                transition: none !important;
+                animation: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="brand-mark" viewBox="0 0 180 45" aria-hidden="true">
+                    <path
+                        d="M8 31c18-3 27-16 49-19 28-5 42 2 57 11 10 6 27 4 42 10M19 30c17-2 29-12 43-14 24-4 37 0 49 8M132 30c5-8 14-9 21-2"
+                        fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M7 35h153" stroke="currentColor" stroke-width="1" opacity=".35" />
+                </svg>
+                <div>
+                    <div class="brand-name">MotivIQ</div>
+                    <div class="brand-tag">Smarter Drivers. Safer Journeys.</div>
+                </div>
+            </div>
+            <nav class="nav" aria-label="Main navigation">
+                <a class="active" href="#overview"><svg viewBox="0 0 24 24">
+                        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z" />
+                    </svg>Overview</a>
+                <a href="#warnings"><svg viewBox="0 0 24 24">
+                        <path d="M12 3 2.8 20h18.4L12 3z" />
+                        <path d="M12 9v5m0 3h.01" />
+                    </svg>Warnings</a>
+                <a href="#education"><svg viewBox="0 0 24 24">
+                        <path
+                            d="M3 5.5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0zM21 5.5c-3-1.5-6-1.5-9 0v15c3-1.5 6-1.5 9 0z" />
+                    </svg>Education</a>
+                <a href="#assistance"><svg viewBox="0 0 24 24">
+                        <path d="m14 6 4-4 4 4-4 4M13 7 5 15l-1 5 5-1 8-8" />
+                    </svg>Assistance</a>
+                <a href="#settings"><svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z" />
+                    </svg>Settings</a>
+            </nav>
+            <div class="side-bottom">
+                <div class="system"><span class="dot"></span><strong>System status</strong><span
+                        id="side-status">Checking vehicle connection…</span></div>
+                <div class="side-foot">MOTIVIQ VEHICLE ASSISTANT · PROTOTYPE</div>
+            </div>
+        </aside>
+        <main id="overview">
+            <header class="topbar">
+                <div class="greeting">
+                    <div class="avatar">●</div>
+                    <div>
+                        <div class="eyebrow">Driver overview</div>
+                        <h1>Good afternoon</h1>
+                        <p>Your vehicle is operating <strong>normally.</strong></p>
+                    </div>
+                </div>
+                <div class="top-actions">
+                    <div class="datetime" id="clock">Local time · —</div>
+                    <div class="connectivity" aria-label="Interface connectivity"><span title="Network">◉</span><span
+                            title="Bluetooth">ᛒ</span><span title="Signal">▥</span></div>
+                    <div class="toolbar">
+                        <span id="mode" class="badge off"><i></i><span>Connecting to vehicle monitor…</span></span>
+                        <select id="lang" class="control" aria-label="Language">
+                            <option value="en">English</option>
+                            <option value="zu">isiZulu</option>
+                            <option value="af">Afrikaans</option>
+                            <option value="xh">isiXhosa</option>
+                            <option value="st">Sesotho</option>
+                        </select>
+                        <button id="voice" class="control" aria-pressed="false">Read aloud</button>
+                    </div>
+                </div>
+            </header>
+            <div class="wrap">
+                <section class="health" aria-label="Vehicle health">
+                    <div class="health-icon">✓</div>
+                    <div>
+                        <h2 id="health-title">Vehicle health · Awaiting data</h2>
+                        <p id="health-copy">Vehicle condition will update when the monitoring service connects.</p>
+                    </div>
+                    <svg class="health-wave" viewBox="0 0 220 42" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 27 C25 27 30 9 57 17 S91 30 112 18 143 4 164 19 195 26 220 10" fill="none"
+                            stroke="#19c9a5" stroke-width="2" />
+                    </svg>
+                </section>
+                <div class="main-grid">
+                    <div class="left-stack">
+                        <section class="panel" aria-label="Vehicle telemetry">
+                            <div class="panel-head">
+                                <h2>Vehicle telemetry</h2><span class="sub">Live readings · values depend on connected
+                                    data source</span>
+                            </div>
+                            <div class="gauges" id="gauges"></div>
+                            <div class="lamps" id="lamps"></div>
+                        </section>
+                        <section class="panel map-assist" id="assistance" aria-label="Nearby assistance">
+                            <div class="map-pane">
+                                <svg viewBox="0 0 420 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                    <path d="M-20 40 430 170M-30 170 420 25M70-20 140 250M250-20 210 250M360-20 300 250"
+                                        stroke="#29485d" stroke-width="13" opacity=".38" fill="none" />
+                                    <path d="M-10 85 420 105M40 0 390 220M20 210 390 0" stroke="#1b3448"
+                                        stroke-width="5" fill="none" />
+                                    <path d="M188 230 200 150 193 90 232 28" stroke="#169fe7" stroke-width="5"
+                                        fill="none" stroke-linecap="round" />
+                                    <circle cx="193" cy="90" r="13" fill="#0d2d43" stroke="#27c7f0" stroke-width="3" />
+                                    <path d="M193 83v14m-7-7h14" stroke="#a6efff" stroke-width="2" />
+                                </svg>
+                                <div class="map-overlay">Assistance map · location required</div>
+                            </div>
+                            <div class="garage-pane">
+                                <div class="eyebrow">Driver assistance</div>
+                                <h3>Nearby assistance</h3>
+                                <p id="garage-summary">Service recommendations appear when vehicle status and location
+                                    are available.</p><button class="link-btn"
+                                    onclick="document.getElementById('decision').scrollIntoView({behavior:'smooth'})">View
+                                    assistance options →</button>
+                            </div>
+                        </section>
+                        <section class="panel" id="education">
+                            <div class="panel-head">
+                                <h2>Driver education</h2><span class="sub">Understand your vehicle</span>
+                            </div>
+                            <div class="edu-card">
+                                <div class="edu-icon">⌁</div>
+                                <div><strong id="edu-title">Warning-light guide</strong>
+                                    <p class="note" id="edu-copy">When a warning appears, MotivIQ explains what it
+                                        means, why it may happen and what action to consider.</p><button
+                                        class="link-btn"
+                                        onclick="document.getElementById('warnings').scrollIntoView({behavior:'smooth'})">Explore
+                                        current guidance →</button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="right-stack">
+                        <section class="panel vehicle-card" aria-label="Vehicle visualisation">
+                            <div class="eyebrow" style="position:absolute;top:14px;left:16px;z-index:2">Vehicle overview
+                            </div>
+                            <svg class="vehicle-art" viewBox="0 0 120 220" role="img"
+                                aria-label="Stylised top-down vehicle illustration">
+                                <defs>
+                                    <linearGradient id="carpaint" x1="0" x2="1" y1="0" y2="1">
+                                        <stop stop-color="#dcebf3" />
+                                        <stop offset=".45" stop-color="#6d91a9" />
+                                        <stop offset="1" stop-color="#18364d" />
+                                    </linearGradient>
+                                </defs>
+                                <path d="M31 35Q34 8 60 7q26 1 29 28l12 34v103q-2 31-41 39-39-8-41-39V69z"
+                                    fill="url(#carpaint)" stroke="#b7d4e4" stroke-width="2" />
+                                <path d="M35 44Q38 20 60 18q22 2 25 26l-4 49H39z" fill="#071725" stroke="#9bb7c8"
+                                    stroke-width="2" />
+                                <path d="M39 105h42l8 43q-4 28-29 34-25-6-29-34z" fill="#0b1b29" stroke="#7798ae"
+                                    stroke-width="2" />
+                                <path d="M42 107h36M42 150h36" stroke="#8eafc2" opacity=".55" />
+                                <path d="M25 58h-8v31h8m70-31h8v31h-8M25 137h-8v30h8m70-30h8v30h-8" fill="#07111b"
+                                    stroke="#6b8da2" stroke-width="2" />
+                                <path d="M42 195q18 9 36 0" stroke="#ff5261" stroke-width="4" stroke-linecap="round" />
+                                <path d="M45 12h30" stroke="#fff" opacity=".5" />
+                            </svg>
+                            <div class="vehicle-meta"><span>Vehicle status · <b id="vehicle-state">Awaiting
+                                        telemetry</b></span><span>Illustrative model</span></div>
+                        </section>
+                        <div id="warnings">
+                            <section class="panel assistant" id="assistant" aria-live="polite">
+                                <div class="panel-head">
+                                    <h2>Active alerts & guidance</h2><span class="badge"><i></i><span id="alert-count">0
+                                            active</span></span>
+                                </div>
+                                <div class="head">
+                                    <div class="sevbar"></div>
+                                    <div style="flex:1">
+                                        <h3 id="a-head">Monitoring is ready</h3>
+                                        <p class="meaning" id="a-meaning">When vehicle data becomes available, warnings
+                                            and practical guidance will appear here.</p>
+                                    </div>
+                                </div>
+                                <div id="a-body"></div>
+                            </section>
+                        </div>
+                        <section class="panel" id="settings">
+                            <div class="panel-head">
+                                <h2>Quick actions</h2><span class="sub">Driver-controlled</span>
+                            </div>
+                            <div class="quick-grid">
+                                <button class="quick" id="quick-mechanic"><span>⚒</span>Find a mechanic</button>
+                                <button class="quick" id="quick-help"><span>☎</span>Roadside help</button>
+                                <button class="quick" id="quick-guide"><span>▤</span>View guide</button>
+                            </div>
+                        </section>
+                        <section class="panel safety">
+                            <div class="shield">⬡</div><strong>Drive safely</strong>
+                            <p>Clear information. Better decisions.</p>
+                        </section>
+                    </div>
+                </div>
+                <section class="panel decide" id="decision" aria-label="What to do next">
+                    <div class="panel-head">
+                        <h2 id="d-title">Recommended next step</h2><span class="sub">You remain in control</span>
+                    </div>
+                    <div id="d-body" class="note">No recommendation until vehicle condition can be assessed.</div>
+                </section>
+                <section class="panel" aria-label="QNX real-time core">
+                    <div class="panel-head">
+                        <h2>QNX real-time core</h2><span class="sub" id="rt-note">Target metrics appear only when QNX is
+                            connected</span>
+                    </div>
+                    <div class="rt" id="rt"></div>
+                    <div class="row" style="margin-top:12px;display:flex;gap:9px;align-items:center"><button class="btn"
+                            id="stress" aria-pressed="false">Stress the system</button><span class="note">Available only
+                            when the QNX real-time core is connected.</span></div>
+                </section>
+                <details class="panel">
+                    <summary style="cursor:pointer;color:var(--muted)">Demo controls and event timeline</summary>
+                    <div class="row" style="margin:12px 0;display:flex;gap:7px;flex-wrap:wrap" id="scen"></div>
+                    <div class="log" id="log"></div>
+                </details>
+            </div>
+        </main>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+
+        const $ = s => document.querySelector(s);
+        const SEV = ["normal", "informational", "warning", "critical"];
+        const GAUGES = [
+            { id: "coolant_c", code: "COOLANT_OVERHEAT", name: "Engine temperature", unit: "°C", min: 60, max: 130, dec: 0 },
+            { id: "oil_kpa", code: "OIL_PRESSURE_LOW", name: "Oil pressure", unit: "kPa", min: 0, max: 400, dec: 0 },
+            { id: "battery_v", code: "BATTERY_LOW", name: "Battery charging", unit: "V", min: 10, max: 15, dec: 1 },
+            { id: "tyre_kpa", code: "TYRE_PRESSURE_LOW", name: "Tyre pressure", unit: "kPa", min: 100, max: 260, dec: 0 },
+            { id: "misfire_pct", code: "ENGINE_MISFIRE", name: "Engine smoothness", unit: "% misfire", min: 0, max: 15, dec: 1 },
+            { id: "fuel_pct", code: "FUEL_LOW", name: "Fuel", unit: "%", min: 0, max: 100, dec: 0 },
+            { id: "speed_kmh", code: null, name: "Speed", unit: "km/h", min: 0, max: 200, dec: 0 },
+        ];
+        const LAMPS = {
+            COOLANT_OVERHEAT: ["Engine temperature", '<path d="M10 4v9a4 4 0 1 0 4 0V4a2 2 0 0 0-4 0z"/><path d="M17 7h3M17 10h3"/>'],
+            OIL_PRESSURE_LOW: ["Oil pressure", '<path d="M3 11l3 1 2-3h6l1 2h4l-1 3-3 1v3H8l-1-3-3-1z"/>'],
+            BATTERY_LOW: ["Battery", '<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h3v2M14 7V5h3v2M8 13h4M10 11v4"/>'],
+            ENGINE_MISFIRE: ["Check engine", '<path d="M4 9h3l1-2h6l1 2h3v6h-2l-1 2H8l-1-2H4z"/>'],
+            TYRE_PRESSURE_LOW: ["Tyre pressure", '<path d="M6 17a8 8 0 1 1 12 0"/><path d="M12 8v4M12 15v.5"/>'],
+            FUEL_LOW: ["Low fuel", '<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M4 20h11M14 9h2l3 3v5a1.5 1.5 0 0 0 3 0v-6l-3-3"/>'],
+            SENSOR_FAULT: ["Sensor not reporting", '<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16v.5"/>'],
+        };
+        const SCEN = [["overheat", "Overheating"], ["oil", "Oil pressure drop"], ["battery", "Failing battery"], ["misfire", "Engine misfire"], ["tyre", "Slow tyre leak"], ["fuel", "Low fuel"], ["multi", "Several at once"], ["sensorfault", "Missing sensor"], ["reset", "Reset"]];
+        let state = null, focusKey = "", loc = null, lastEvent = 0, speaking = false;
+
+        /* ---------- build static UI ---------- */
+        function arc(cx, cy, r, a0, a1) {
+            const p = a => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+            const [x0, y0] = p(a0), [x1, y1] = p(a1);
+            return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+        }
+        $("#gauges").innerHTML = GAUGES.map(g => `
+  <div class="gauge" id="g-${g.id}">
+    <svg viewBox="0 0 120 84" aria-hidden="true">
+      <path d="${arc(60, 62, 46, 150, 390)}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/>
+      <path class="fill" d="" fill="none" stroke="var(--ok)" stroke-width="9" stroke-linecap="round"/>
+    </svg>
+    <div class="val">–<span class="unit">${g.unit}</span></div><div class="name">${g.name}</div>
+  </div>`).join("");
+        $("#lamps").innerHTML = Object.entries(LAMPS).map(([c, [n, svg]]) =>
+            `<div class="lamp" id="l-${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${n}</div>`).join("");
+        $("#scen").innerHTML = SCEN.map(([k, t]) => `<button class="btn" data-sc="${k}">${t}</button>`).join("");
+        $("#scen").onclick = async e => {
+            const k = e.target.dataset.sc; if (!k) return;
+            await post("/api/inject", { scenario: k }); if (k === "reset") { focusKey = ""; } toast(k === "reset" ? "Car reset to healthy" : "Fault started: " + e.target.textContent);
+        };
+
+        const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json()).catch(() => ({}));
+        function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2400); }
+        const sevColor = s => ["var(--ok)", "var(--adv)", "var(--warn)", "var(--crit)"][s] || "var(--ok)";
+
+        /* ---------- live state ---------- */
+        function sevOf(code) { const w = (state.warnings || []).find(w => w.code === code); return w ? w.sev : 0; }
+        const fmt = (v, d) => (v === null || v === undefined) ? "no data" : v.toFixed(d);
+
+        function paint() {
+            const s = state.sensors, ws = state.warnings || [];
+            GAUGES.forEach(g => {
+                const el = $("#g-" + g.id), v = s[g.id], sev = g.code ? sevOf(g.code) : 0;
+                const t = (v === null || v === undefined) ? 0 : Math.max(0, Math.min(1, (v - g.min) / (g.max - g.min)));
+                el.querySelector(".fill").setAttribute("d", t < 0.005 ? "" : arc(60, 62, 46, 150, 150 + 240 * t));
+                el.querySelector(".fill").setAttribute("stroke", sevColor(sev));
+                el.querySelector(".val").firstChild.nodeValue = fmt(v, g.dec);
+            });
+            Object.keys(LAMPS).forEach(c => {
+                const el = $("#l-" + c), sev = sevOf(c);
+                el.className = "lamp" + (sev ? ` on s${sev}` : "") + (c === focusKey.split("|")[0] && sev ? " focus" : "");
+            });
+            const rt = state.rt;
+            $("#rt-note").textContent = rt ? "" : " (not available: simulated data has no real-time core)";
+            $("#stress").disabled = !rt;
+            if (!rt) { $("#rt").innerHTML = `<div><b>n/a</b><span>Latency, jitter and deadline figures only exist when the QNX target is running. Nothing is invented here.</span></div>`; }
+            else $("#rt").innerHTML = [
+                [rt.hz + " Hz", "sensor frames"],
+                [rt.latency_us_p99 + " µs", "sensor-to-monitor latency, 99th percentile"],
+                [rt.jitter_us_p99 + " µs", "timing jitter, 99th percentile"],
+                [rt.latency_us_max + " µs", "worst case so far"],
+                ["<b class='" + (rt.deadline_misses ? "bad" : "") + "'>" + rt.deadline_misses + "</b>", "missed " + rt.deadline_us + " µs deadlines, of " + rt.frames.toLocaleString() + " frames", 1],
+            ].map(([a, b, raw]) => raw ? `<div class="miss">${a}<span>${b}</span></div>` : `<div><b>${a}</b><span>${b}</span></div>`).join("");
+            // focus on the most severe warning
+            const top = [...ws].sort((a, b) => b.sev - a.sev)[0];
+            const key = top ? top.code + "|" + top.sev : "";
+            if (key !== focusKey) { focusKey = key; top ? focusWarning(top) : clearAssistant(); }
+        }
+
+        async function poll() {
+            try {
+                const r = await fetch("/api/state"); const j = await r.json();
+                if (j.error || !j.sensors) { setMode("off", j.error || "No data from the car"); state = null; if (!j.sensors) clearAssistantOffline(j.error); }
+                else {
+                    state = j;
+                    setMode(j.mode === "simulated" ? "mock" : "qnx", j.mode === "simulated" ? "SIMULATED data, not a real vehicle and not running on QNX" : "Simulated sensors, decided live by the QNX 8.0 core");
+                    paint();
+                }
+            } catch (e) { setMode("off", "Dashboard server unreachable"); }
+        }
+        function setMode(m, t) { const el = $("#mode"); el.className = "badge " + m; el.lastElementChild.textContent = t; }
+
+        async function pollEvents() {
+            try {
+                const j = await (await fetch("/api/events?since=" + lastEvent)).json();
+                for (const e of j.events || []) { lastEvent = Math.max(lastEvent, e.id); logLine(e); }
+            } catch (e) { }
+        }
+        function logLine(e) {
+            const d = document.createElement("div"), t = new Date(e.t_ms).toLocaleTimeString([], { hour12: false });
+            const name = (LAMPS[e.code] || [e.code])[0];
+            d.innerHTML = `<time>${t}</time><span>${name}: ${SEV[e.prev_sev]} to ${SEV[e.sev]}${e.detect_latency_us == null ? "" : ", decided in " + e.detect_latency_us + " µs"}</span>`;
+            $("#log").prepend(d);
+        }
+        function note(t) { logLine({ t_ms: Date.now(), code: t, prev_sev: 0, sev: 0, detect_latency_us: 0 }); $("#log").firstChild.lastChild.textContent = t; }
+
+        /* ---------- assistant ---------- */
+        function clearAssistant() {
+            const a = $("#assistant"); a.className = "panel assistant";
+            $("#a-head").textContent = "All clear";
+            $("#a-meaning").textContent = "Nothing needs your attention. If a warning light comes on, I’ll explain it here in plain words and tell you what to do.";
+            $("#a-body").innerHTML = ""; $("#d-title").textContent = "Next step";
+            $("#d-body").className = "note"; $("#d-body").textContent = "Nothing to decide right now.";
+        }
+
+        function clearAssistantOffline(err) {
+            const a = $("#assistant"); a.className = "panel assistant s2"; focusKey = "offline";
+            $("#a-head").textContent = "I can’t check the car right now";
+            $("#a-meaning").textContent = (err || "No data from the car monitor") + ". Until it is back I won’t suggest driving anywhere. If a warning light is on, treat it seriously.";
+            $("#a-body").innerHTML = ""; $("#d-title").textContent = "Next step";
+            $("#d-body").className = "note"; $("#d-body").textContent = "No suggestions while the car’s condition cannot be verified.";
+        }
+
+        const CAR = parts => `<svg class="car ${parts.sev ? 's' + parts.sev : ''}" viewBox="0 0 120 220" role="img" aria-label="Car from above, ${parts.name} highlighted">
+  <rect class="body" x="22" y="10" width="76" height="200" rx="30"/>
+  ${[[10, 40], [96, 40], [10, 150], [96, 150]].map(([x, y]) => `<rect class="part ${parts.on === 'tyre' ? 'hot' : ''}" x="${x}" y="${y}" width="14" height="32" rx="5"/>`).join("")}
+  <rect class="part ${parts.on === 'engine' ? 'hot' : ''}" x="38" y="26" width="44" height="44" rx="8"/>
+  <rect class="part ${parts.on === 'coolant' ? 'hot' : ''}" x="34" y="16" width="52" height="8" rx="3"/>
+  <circle class="part ${parts.on === 'oil' ? 'hot' : ''}" cx="60" cy="86" r="11"/>
+  <rect class="part ${parts.on === 'battery' ? 'hot' : ''}" x="30" y="96" width="22" height="14" rx="3"/>
+  <rect class="part ${parts.on === 'fuel' ? 'hot' : ''}" x="40" y="128" width="40" height="22" rx="6"/>
+  <text x="60" y="180" text-anchor="middle" fill="var(--fog)" font-size="11">front is up</text></svg>`;
+
+        async function focusWarning(w) {
+            const lang = $("#lang").value;
+            const e = await (await fetch(`/api/explain?code=${w.code}&sev=${w.sev}&lang=${lang}`)).json();
+            if (e.error) return;
+            const a = $("#assistant"); a.className = "panel assistant s" + w.sev;
+            $("#a-head").textContent = e.headline;
+            $("#a-meaning").textContent = e.meaning;
+            $("#a-body").innerHTML = `<div class="vis">${CAR({ on: e.part, sev: w.sev, name: e.lamp })}<div style="display:grid;gap:8px">
+      <strong>What to do <span class="note">(${e.urgency})</span></strong><ul>${e.do.map(x => `<li>${x}</li>`).join("")}</ul></div></div>
+      <details><summary>Why this happens</summary><ul style="margin:8px 0 0">${e.causes.map(x => `<li>${x}</li>`).join("")}</ul></details>
+      <p class="why">${e.consequences}</p>`;
+            a._text = [e.headline, e.meaning, ...e.do].join(". ");
+            if ($("#voice").getAttribute("aria-pressed") === "true") speak(a._text);
+            decide(w);
+        }
+
+        /* ---------- decision (human approves) ---------- */
+        async function decide(w) {
+            const q = loc ? `?lat=${loc.lat}&lon=${loc.lon}` : "";
+            const g = await (await fetch(`/api/garages${q}`)).json();
+            const box = $("#d-body"); box.className = "";
+            if (g.gate === "stop") {
+                $("#d-title").textContent = "Do not drive on";
+                box.innerHTML = `<div class="stop"><h3>Stop safely. Do not drive to a garage.</h3>
+      <p>${g.roadside.message}</p>
+      ${g.roadside.tow_garages.length ? `<p class="note">Garages that offer towing: ${g.roadside.tow_garages.map(t => `${t.name} (${t.km} km)`).join(", ")}</p>` : ""}
+      <div class="row"><button class="btn danger" id="stopped">I have stopped safely</button></div></div>`;
+                $("#stopped").onclick = () => { note("Driver confirmed: stopped safely"); toast("Thanks. Stay in a safe place. Help is the next step."); };
+                return;
+            }
+            $("#d-title").textContent = g.gate === "go" ? "Nearest help, ready when you are" : "Book a check-up";
+            box.innerHTML = `<div class="opts">${g.options.map(o => `
+    <div class="opt"><strong>${o.name}</strong>
+      <span class="meta">${o.km} km away, about ${o.eta_min} min. Open until ${o.open_until}. ${o.services.join(", ")}.</span>
+      <div class="row">
+        ${g.gate === "go" ? `<button class="btn primary" data-kind="navigate" data-id="${o.id}">Take me there now</button>` : ""}
+        <button class="btn" data-kind="book" data-id="${o.id}">Book for later</button>
+      </div></div>`).join("")}</div>
+    <p class="note" style="margin-top:10px">You choose. MotivIQ never books or navigates without your tap, and checks again that it is still safe when you tap. <button class="btn" id="loc" style="padding:4px 10px">Use my location</button></p>`;
+            box.onclick = async e => {
+                const t = e.target; if (!t.dataset.kind) return;
+                const r = await post("/api/authorize", { kind: t.dataset.kind, garage_id: t.dataset.id, ...(loc || {}) });
+                if (r.ok) { note("Driver approved: " + t.dataset.kind + " at " + r.garage); toast(r.note || "Opening directions"); if (r.nav_url) window.open(r.nav_url, "_blank", "noopener"); }
+                else { toast("Not available right now: the car’s condition changed"); focusKey = ""; }
+            };
+            const l = $("#loc"); if (l) l.onclick = useLoc;
+        }
+        function useLoc() { navigator.geolocation?.getCurrentPosition(p => { loc = { lat: p.coords.latitude, lon: p.coords.longitude }; focusKey = ""; toast("Using your location"); }, () => toast("Location not available, using Pretoria")); }
+
+        /* ---------- voice, language, stress ---------- */
+        function speak(t) {
+            if (!("speechSynthesis" in window)) return; speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(t); u.lang = { en: "en-ZA", af: "af-ZA", zu: "zu-ZA", xh: "xh-ZA", st: "st-ZA" }[$("#lang").value] || "en-ZA"; speechSynthesis.speak(u);
+        }
+        $("#voice").onclick = e => {
+            const on = e.target.getAttribute("aria-pressed") !== "true"; e.target.setAttribute("aria-pressed", on);
+            if (on && $("#assistant")._text) speak($("#assistant")._text); else window.speechSynthesis?.cancel();
+        };
+        $("#lang").onchange = () => { focusKey = ""; };
+        $("#stress").onclick = async e => {
+            const on = e.target.getAttribute("aria-pressed") !== "true"; e.target.setAttribute("aria-pressed", on);
+            await post("/api/load", { on, threads: 4, seconds: 60 }); toast(on ? "Stress load on" : "Stress load off");
+        };
+
+        poll(); setInterval(poll, 1000); setInterval(pollEvents, 1000);
+        const _paint = paint;
+        paint = function () { _paint(); const ws = state?.warnings || []; const active = ws.filter(w => w.sev > 0); const critical = active.some(w => w.sev === 3); const warning = active.length > 0; const h = document.getElementById("health-title"); const c = document.getElementById("health-copy"); const vc = document.getElementById("vehicle-state"); const ac = document.getElementById("alert-count"); const ss = document.getElementById("side-status"); if (h) { h.textContent = critical ? "Vehicle health · Critical attention required" : warning ? "Vehicle health · Attention required" : "Vehicle health · Good"; c.textContent = critical ? "A critical condition has been detected. Follow the safety guidance below." : warning ? "One or more vehicle conditions need attention. Review the active guidance." : "No active warnings detected by the current monitoring data."; vc.textContent = critical ? "Critical" : warning ? "Attention" : "Normal"; ac.textContent = active.length + " active"; ss.textContent = critical ? "Critical warning detected" : warning ? "Vehicle needs attention" : "Monitoring data available"; } };
+        const _setMode = setMode;
+        setMode = function (m, t) { _setMode(m, t); const s = document.getElementById("side-status"); if (s && m === "off") s.textContent = "Vehicle monitor unavailable"; };
+        setInterval(() => { if (state) paint(); }, 1000);
+
+    </script>
+    <script>
+        (function () {
+            const clock = document.getElementById('clock');
+            function tick() { const d = new Date(); clock.textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short' }) + ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); }
+            tick(); setInterval(tick, 30000);
+            document.getElementById('quick-mechanic').addEventListener('click', () => document.getElementById('decision').scrollIntoView({ behavior: 'smooth' }));
+            document.getElementById('quick-guide').addEventListener('click', () => document.getElementById('education').scrollIntoView({ behavior: 'smooth' }));
+            document.getElementById('quick-help').addEventListener('click', () => { document.getElementById('decision').scrollIntoView({ behavior: 'smooth' }); });
+            const originalSetMode = window.setMode;
+        })();
+    </script>
+</body>
+
+</html>

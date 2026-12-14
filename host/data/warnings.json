@@ -1,0 +1,77 @@
+{
+  "_note": "Plain-language driver education. Every sentence here is vetted text; an LLM may only translate it. Severity numbers: 1 informational, 2 warning, 3 critical.",
+  "COOLANT_OVERHEAT": {
+    "lamp": "Engine temperature", "part": "coolant",
+    "meaning": "The engine is getting too hot. The cooling system is not keeping up.",
+    "causes": ["Low coolant level or a leak", "Faulty thermostat or water pump", "Blocked radiator or a cooling fan that is not running"],
+    "consequences": "Driving an overheating engine can warp the cylinder head and cause very expensive damage within minutes.",
+    "by_sev": {
+      "1": {"headline": "Engine is running warmer than normal", "urgency": "Keep an eye on it", "may_drive": true, "do": ["Ease off the accelerator and avoid heavy loads", "Turn the air-con off", "Watch the temperature gauge"]},
+      "2": {"headline": "Engine is running hot", "urgency": "Act soon", "may_drive": true, "do": ["Find a safe place to stop soon", "Switch the heater to maximum to pull heat from the engine", "Do not keep driving long distances"]},
+      "3": {"headline": "Engine is overheating. Stop now", "urgency": "Act now", "may_drive": false, "do": ["Pull over safely and switch the engine off", "Do not open the radiator cap while it is hot", "Wait for it to cool and call roadside assistance"]}
+    }
+  },
+  "OIL_PRESSURE_LOW": {
+    "lamp": "Oil pressure", "part": "oil",
+    "meaning": "Oil is not reaching the engine parts with enough pressure. This is about lubrication, not only the oil level.",
+    "causes": ["Oil level too low", "Worn oil pump or a blocked oil filter", "Oil that is too thin or very old"],
+    "consequences": "Without oil pressure, metal parts grind together and the engine can seize within minutes.",
+    "by_sev": {
+      "1": {"headline": "Oil pressure is lower than normal", "urgency": "Check today", "may_drive": true, "do": ["Avoid hard acceleration", "Have the oil level and pressure checked today"]},
+      "2": {"headline": "Oil pressure is low", "urgency": "Act soon", "may_drive": true, "do": ["Stop somewhere safe soon", "Check the oil level once the engine has been off for a few minutes", "Do not continue if the warning stays on"]},
+      "3": {"headline": "Oil pressure is critically low. Stop now", "urgency": "Act now", "may_drive": false, "do": ["Pull over safely and switch the engine off immediately", "Do not drive to a garage", "Call roadside assistance or a tow"]}
+    }
+  },
+  "BATTERY_LOW": {
+    "lamp": "Battery / charging system", "part": "battery",
+    "meaning": "The battery is not being charged properly while you drive, so the car is running on stored power.",
+    "causes": ["Worn alternator or a loose or worn drive belt", "Corroded or loose battery terminals", "An old battery that no longer holds charge"],
+    "consequences": "When the battery runs flat the engine stops and you lose lights and electrical systems.",
+    "by_sev": {
+      "1": {"headline": "Charging looks a little weak", "urgency": "Book a check", "may_drive": true, "do": ["Switch off extras you do not need (seat heaters, rear screen, extra chargers)", "Have the charging system tested soon"]},
+      "2": {"headline": "The battery is not charging well", "urgency": "Act soon", "may_drive": true, "do": ["Switch off non-essential electrics", "Go to a garage while the car still runs", "Try not to switch the engine off on the way, it may not restart"]},
+      "3": {"headline": "Battery power is almost gone. Stop soon", "urgency": "Act now", "may_drive": false, "do": ["Pull over in a safe place now", "Lights and other systems may fail soon", "Call roadside assistance"]}
+    }
+  },
+  "ENGINE_MISFIRE": {
+    "lamp": "Check engine", "part": "engine",
+    "meaning": "The engine computer found a problem. Here it is a misfire: one or more cylinders are not burning fuel properly.",
+    "causes": ["Worn spark plugs or ignition coils", "A faulty fuel injector or poor-quality fuel", "An air or vacuum leak"],
+    "consequences": "A severe misfire sends unburnt fuel into the exhaust and can destroy the catalytic converter.",
+    "by_sev": {
+      "1": {"headline": "Engine is running slightly rough", "urgency": "Book a check", "may_drive": true, "do": ["Book a diagnostic check this week", "Note when it happens (cold start, hills, speed)"]},
+      "2": {"headline": "Check engine light is on", "urgency": "Act soon", "may_drive": true, "do": ["Drive gently and avoid heavy acceleration", "Arrange a diagnostic check soon"]},
+      "3": {"headline": "Severe misfire (flashing check engine). Stop", "urgency": "Act now", "may_drive": false, "do": ["Reduce speed and load straight away", "Pull over safely and stop", "Call roadside assistance"]}
+    }
+  },
+  "TYRE_PRESSURE_LOW": {
+    "lamp": "Tyre pressure", "part": "tyre",
+    "meaning": "At least one tyre has lost air. Low pressure hurts braking and handling and can lead to a blow-out.",
+    "causes": ["A slow puncture (nail or screw)", "A leaking valve or rim", "A cold night, or air lost naturally over time"],
+    "consequences": "A tyre that is very low can overheat and fail suddenly at speed.",
+    "by_sev": {
+      "1": {"headline": "A tyre is a little low", "urgency": "Fix at the next stop", "may_drive": true, "do": ["Top up the pressure at the next fuel stop", "Check the tyre for a nail or slow leak"]},
+      "2": {"headline": "A tyre is low", "urgency": "Act soon", "may_drive": true, "do": ["Slow down and avoid sharp turns", "Get the tyre checked and inflated soon"]},
+      "3": {"headline": "A tyre is dangerously low. Stop", "urgency": "Act now", "may_drive": false, "do": ["Slow down and stop in a safe place", "Do not drive on a flat tyre", "Change the wheel or call roadside assistance"]}
+    }
+  },
+  "FUEL_LOW": {
+    "lamp": "Low fuel", "part": "fuel",
+    "meaning": "The fuel level is getting low.",
+    "causes": ["Normal fuel use since the last fill-up"],
+    "consequences": "Running out of fuel stops the engine, and with it power steering assistance and brake assistance, which is a hazard in traffic.",
+    "by_sev": {
+      "1": {"headline": "Fuel is getting low", "urgency": "Plan a fill-up", "may_drive": true, "do": ["Plan to refuel soon", "Note where the next fuel station is"]},
+      "2": {"headline": "Fuel is very low", "urgency": "Refuel soon", "may_drive": true, "do": ["Refuel at the next station", "Avoid long trips or steep hills until you have"]}
+    }
+  },
+  "SENSOR_FAULT": {
+    "lamp": "Sensor not reporting", "part": "engine",
+    "meaning": "One of the readings is missing or impossible, so the system cannot check that part of the car.",
+    "causes": ["A loose or damaged connector or wire", "A failed sensor", "A fault in the data link"],
+    "consequences": "While a reading is missing, any problem in that area would go unnoticed.",
+    "by_sev": {
+      "1": {"headline": "A sensor is not reporting", "urgency": "Book a check", "may_drive": true, "do": ["Treat other warning lights seriously: this check is partly blind", "Have the sensor checked at your next service"]}
+    }
+  }
+}
