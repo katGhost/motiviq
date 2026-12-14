@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "template": {
+    "projectId": "motiviq-qnx",
+    "artifactName": "motiviq-qnx",
+    "buildType": "SimpleMake",
+    "language": "c",
+    "archlist": "x86_64,aarch64le",
+    "artifactType": "Executable"
+  }
+}
