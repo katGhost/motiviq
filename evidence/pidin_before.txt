@@ -1,0 +1,4 @@
+# Captured 15 Dec 2026 from the QNX 8.0 target BEFORE the priority fix (old binaries)
+ 1552410   1 data/drivewise/sensord        10f RECEIVE        1
+ 1540121   1 data/drivewise/monitord       10f RECEIVE        1
+ 1540121   2 data/drivewise/monitord       20r NANOSLEEP

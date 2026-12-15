@@ -1,0 +1,6 @@
+QNX qnx-dw 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+     pid tid name                         prio STATE          Blocked                     
+ 1962010   1 data/drivewise/sensord        50f RECEIVE        1                           
+     pid tid name                         prio STATE          Blocked                     
+ 1949721   1 data/drivewise/monitord       50f RECEIVE        1                           
+ 1949721   2 data/drivewise/monitord       20r NANOSLEEP                                  

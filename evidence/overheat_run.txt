@@ -1,0 +1,2 @@
+{"id":1,"t_ms":5148168,"code":"COOLANT_OVERHEAT","sev":1,"prev_sev":0,"action":"SCHEDULE","value":100.08,"detect_latency_us":7}
+{"seq":80820,"uptime_ms":5148251,"sensors":{"coolant_c":100.52,"oil_kpa":299.94,"battery_v":13.88,"rpm":2292.77,"misfire_pct":0.20,"tyre_kpa":229.99,"speed_kmh":79.09,"fuel_pct":62.00},"warnings":[{"code":"COOLANT_OVERHEAT","sev":1}],"overall_sev":1,"action":"SCHEDULE","rt":{"hz":100,"frames":80820,"latency_us_p99":37,"latency_us_max":9220,"jitter_us_p99":2768,"jitter_us_max":33382,"deadline_us":1000,"deadline_misses":12}}
