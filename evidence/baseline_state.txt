@@ -1,1 +1,2 @@
 {"seq":125811,"uptime_ms":5599479,"sensors":{"coolant_c":89.79,"oil_kpa":301.65,"battery_v":13.91,"rpm":2313.41,"misfire_pct":0.20,"tyre_kpa":229.61,"speed_kmh":80.83,"fuel_pct":62.00},"warnings":[],"overall_sev":0,"action":"NONE","rt":{"hz":100,"frames":125811,"latency_us_p99":51,"latency_us_max":25482,"jitter_us_p99":4832,"jitter_us_max":59201,"deadline_us":1000,"deadline_misses":26}}
+# Cumulative since start (~21 min, 125,811 frames). p99 is over the last 1024 frames. VMware VM, 2 vCPUs.
