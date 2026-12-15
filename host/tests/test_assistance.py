@@ -1,7 +1,7 @@
 import unittest
 
-from drivewise.assistance import Assistance, gate_for
-from drivewise.models import Snapshot
+from motiviq.assistance import Assistance, gate_for
+from motiviq.models import Snapshot
 
 
 def snap(action="NONE", error=None):

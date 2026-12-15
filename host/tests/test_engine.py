@@ -1,8 +1,8 @@
 import math, unittest
 
-from drivewise.config import load_spec
-from drivewise.engine import Engine
-from drivewise.models import action_for
+from motiviq.config import load_spec
+from motiviq.engine import Engine
+from motiviq.models import action_for
 
 NOM = load_spec()["nominal"]
 

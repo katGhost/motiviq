@@ -1,7 +1,7 @@
 import unittest
 
-from drivewise.engine import Engine
-from drivewise.providers.simulator import Simulator, SimulatedSource
+from motiviq.engine import Engine
+from motiviq.providers.simulator import Simulator, SimulatedSource
 
 EXPECT = {"overheat": ("COOLANT_OVERHEAT", 3), "oil": ("OIL_PRESSURE_LOW", 3), "battery": ("BATTERY_LOW", 3),
           "misfire": ("ENGINE_MISFIRE", 3), "tyre": ("TYRE_PRESSURE_LOW", 2), "fuel": ("FUEL_LOW", 2),

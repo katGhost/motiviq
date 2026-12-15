@@ -901,6 +901,32 @@
         .badge.off i {
             background: var(--red)
         }
+        .health.s1 {
+            border-color: var(--amber);
+            background: linear-gradient(100deg, rgba(244,181,68,.16), #081e27);
+        }
+
+        .health.s2 {
+            border-color: var(--orange);
+            background: linear-gradient(100deg, rgba(242,139,56,.17), #081e27);
+        }
+
+        .health.s3 {
+            border-color: var(--red);
+            background: linear-gradient(100deg, rgba(255,83,99,.18), #081e27);
+        }
+
+        .health.s1 .health-icon { background: var(--amber); }
+        .health.s2 .health-icon { background: var(--orange); }
+        .health.s3 .health-icon { background: var(--red); color: white; }
+
+        .system .dot.warning { background: var(--amber); }
+        .system .dot.critical { background: var(--red); }
+        .system .dot.offline { background: var(--red); }
+        .health.s1 .health-wave path { stroke: var(--amber); }
+        .health.s2 .health-wave path { stroke: var(--orange); }
+        .health.s3 .health-wave path,
+        .health.offline .health-wave path { stroke: var(--red); }
 
         @keyframes pulse {
             50% {
@@ -1116,7 +1142,9 @@
                     <div>
                         <div class="eyebrow">Driver overview</div>
                         <h1>Good afternoon</h1>
-                        <p>Your vehicle is operating <strong>normally.</strong></p>
+                        <p id="greeting-status">
+                            Your vehicle is operating <strong>normally.</strong>
+                        </p>
                     </div>
                 </div>
                 <div class="top-actions">
@@ -1138,7 +1166,7 @@
             </header>
             <div class="wrap">
                 <section class="health" aria-label="Vehicle health">
-                    <div class="health-icon">✓</div>
+                    <div class="health-icon" id="health-icon">✓</div>
                     <div>
                         <h2 id="health-title">Vehicle health · Awaiting data</h2>
                         <p id="health-copy">Vehicle condition will update when the monitoring service connects.</p>
@@ -1318,7 +1346,7 @@
   <div class="gauge" id="g-${g.id}">
     <svg viewBox="0 0 120 84" aria-hidden="true">
       <path d="${arc(60, 62, 46, 150, 390)}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/>
-      <path class="fill" d="" fill="none" stroke="var(--ok)" stroke-width="9" stroke-linecap="round"/>
+      <path class="fill" d="" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round"/>
     </svg>
     <div class="val">–<span class="unit">${g.unit}</span></div><div class="name">${g.name}</div>
   </div>`).join("");
@@ -1332,7 +1360,7 @@
 
         const post = (u, b) => fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then(r => r.json()).catch(() => ({}));
         function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2400); }
-        const sevColor = s => ["var(--ok)", "var(--adv)", "var(--warn)", "var(--crit)"][s] || "var(--ok)";
+        const sevColor = s => ["var(--green)", "var(--amber)", "var(--orange)", "var(--red)"][s] || "var(--green)";
 
         /* ---------- live state ---------- */
         function sevOf(code) { const w = (state.warnings || []).find(w => w.code === code); return w ? w.sev : 0; }
@@ -1371,15 +1399,39 @@
         async function poll() {
             try {
                 const r = await fetch("/api/state"); const j = await r.json();
-                if (j.error || !j.sensors) { setMode("off", j.error || "No data from the car"); state = null; if (!j.sensors) clearAssistantOffline(j.error); }
-                else {
+                if (j.error || !j.sensors) {
+                    const message = j.error || "No data from the car";
+                    setMode("off", message); state = null; updateHeaders("offline", message); if (!j.sensors) clearAssistantOffline(j.error);
+                } else {
                     state = j;
                     setMode(j.mode === "simulated" ? "mock" : "qnx", j.mode === "simulated" ? "SIMULATED data, not a real vehicle and not running on QNX" : "Simulated sensors, decided live by the QNX 8.0 core");
                     paint();
                 }
-            } catch (e) { setMode("off", "Dashboard server unreachable"); }
+            } catch (e) { setMode("off", "Dashboard server unreachable"); state = null; updateHeaders("offline", "Dashboard server unreachable"); clearAssistantOffline("Dashboard server unreachable"); }
         }
         function setMode(m, t) { const el = $("#mode"); el.className = "badge " + m; el.lastElementChild.textContent = t; }
+        function updateHeaders(status, message) {
+            const health = $("#health-title").closest(".health");
+            const icon = $("#health-icon");
+            const greeting = $("#greeting-status");
+            const dot = document.querySelector(".system .dot");
+            const configs = {
+                normal: { title: "Vehicle health · Good", greeting: "Your vehicle has no active warnings.", icon: "✓", className: "" },
+                informational: { title: "Vehicle health · Information available", greeting: "Vehicle information is available.", icon: "i", className: "" },
+                warning: { title: "Vehicle health · Attention required", greeting: "Your vehicle needs attention.", icon: "!", className: "s1" },
+                critical: { title: "Vehicle health · Critical attention required", greeting: "A critical vehicle condition has been detected.", icon: "!", className: "s3" },
+                offline: { title: "Vehicle health · Unable to verify", greeting: "I can’t check the vehicle right now.", icon: "!", className: "offline" }
+            };
+            const current = configs[status] || configs.offline;
+            health.classList.remove("s1", "s2", "s3", "offline");
+            if (current.className) health.classList.add(current.className);
+            $("#health-title").textContent = current.title;
+            $("#health-copy").textContent = message;
+            icon.textContent = current.icon;
+            greeting.textContent = current.greeting;
+            dot.className = "dot" + (status === "critical" ? " critical" : status === "warning" ? " warning" : status === "offline" ? " offline" : "");
+            $("#side-status").textContent = status === "offline" ? "Monitor unavailable" : status === "critical" ? "Critical warning detected" : status === "warning" ? "Vehicle needs attention" : "Monitoring data available";
+        }
 
         async function pollEvents() {
             try {
@@ -1488,9 +1540,13 @@
 
         poll(); setInterval(poll, 1000); setInterval(pollEvents, 1000);
         const _paint = paint;
-        paint = function () { _paint(); const ws = state?.warnings || []; const active = ws.filter(w => w.sev > 0); const critical = active.some(w => w.sev === 3); const warning = active.length > 0; const h = document.getElementById("health-title"); const c = document.getElementById("health-copy"); const vc = document.getElementById("vehicle-state"); const ac = document.getElementById("alert-count"); const ss = document.getElementById("side-status"); if (h) { h.textContent = critical ? "Vehicle health · Critical attention required" : warning ? "Vehicle health · Attention required" : "Vehicle health · Good"; c.textContent = critical ? "A critical condition has been detected. Follow the safety guidance below." : warning ? "One or more vehicle conditions need attention. Review the active guidance." : "No active warnings detected by the current monitoring data."; vc.textContent = critical ? "Critical" : warning ? "Attention" : "Normal"; ac.textContent = active.length + " active"; ss.textContent = critical ? "Critical warning detected" : warning ? "Vehicle needs attention" : "Monitoring data available"; } };
-        const _setMode = setMode;
-        setMode = function (m, t) { _setMode(m, t); const s = document.getElementById("side-status"); if (s && m === "off") s.textContent = "Vehicle monitor unavailable"; };
+        paint = function () {
+            _paint();
+            const active = (state?.warnings || []).filter(w => w.sev > 0);
+            const maxSev = active.reduce((max, w) => Math.max(max, w.sev), 0);
+            const status = maxSev >= 3 ? "critical" : maxSev === 2 ? "warning" : maxSev === 1 ? "informational" : "normal";
+            updateHeaders(status, status === "critical" ? "A critical condition has been detected. Follow the safety guidance below." : status === "warning" ? "One or more vehicle conditions need attention. Review the active guidance." : status === "informational" ? "Vehicle information is available from the current monitoring data." : "No active warnings detected by the current monitoring data.");
+        };
         setInterval(() => { if (state) paint(); }, 1000);
 
     </script>

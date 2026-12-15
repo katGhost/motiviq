@@ -1,8 +1,8 @@
 """The Python engine must pass the exact vectors the C engine passes (spec/vectors.json)."""
 import json, os, subprocess, sys, unittest
 
-from drivewise.config import ROOT, SPEC_DIR, load_spec
-from drivewise.engine import Engine
+from motiviq.config import ROOT, SPEC_DIR, load_spec
+from motiviq.engine import Engine
 
 V = json.load(open(os.path.join(SPEC_DIR, "vectors.json")))
 NOM = load_spec()["nominal"]

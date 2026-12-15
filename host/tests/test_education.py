@@ -1,8 +1,8 @@
 import re, unittest
 
-from drivewise import education
-from drivewise.config import load_spec
-from drivewise.engine import Engine
+from motiviq import education
+from motiviq.config import load_spec
+from motiviq.engine import Engine
 
 SPEC = load_spec()
 FORBIDDEN = re.compile(r"(?<!not )(keep driving|continue driving|drive to a garage|drive to the garage|drive on)", re.I)

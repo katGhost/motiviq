@@ -14,9 +14,9 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from drivewise import config, education
-from drivewise.assistance import Assistance
-from drivewise.providers import make_source
+from motiviq import config, education
+from motiviq.assistance import Assistance
+from motiviq.providers import make_source
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SOURCE = make_source(config.SOURCE, config.QNX_URL)

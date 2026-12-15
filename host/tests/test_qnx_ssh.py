@@ -1,6 +1,6 @@
 import json, time, unittest
 
-from drivewise.providers.qnx_ssh import QnxSshSource
+from motiviq.providers.qnx_ssh import QnxSshSource
 
 STATE = {"seq": 5, "uptime_ms": 1, "sensors": {"coolant_c": 118.0}, "warnings": [{"code": "COOLANT_OVERHEAT", "sev": 3}],
          "overall_sev": 3, "action": "STOP_SAFELY", "rt": {"hz": 100, "latency_us_p99": 20}}
